@@ -1,0 +1,28 @@
+# What the numbers mean
+
+## From readings to axes
+
+- **Pendulum.** With small angular excursions, a point-like bob and negligible dissipation, T = 2π√(L/g). Divide the length in cm by 100. Divide the ten-cycle time by 10, then square it. In T² vs L, the slope is 4π²/g. Reaction time and a systematic length offset can bias the result.
+- **Resistor.** For an ohmic element at fixed temperature, V = IR. Divide mA by 1000 to plot amperes. An intercept can capture a voltage offset. Heating can change the slope.
+- **Spring.** In static equilibrium within the linear elastic range, F = kx. Use extension, not the overall length. Divide cm by 100 and multiply load in grams by 9.81/1000. A mass of 100 g at 5 cm extension corresponds to 19.62 N/m if the line passes through the origin.
+- **RC discharge.** In the ideal exponential model, V = V₀ exp(−t/τ). Taking ln(V / 1 V) gives slope −1/τ and intercept ln(V₀ / 1 V). A fixed zero intercept would assume V₀ = 1 V, so that control is disabled. A noise floor or voltage offset can distort low readings.
+- **Custom fit.** No transformation. The app assumes the units are consistent across the entire table.
+
+## Fit
+
+Write x̄ and ȳ for the means. Set u = x̄ and v = ȳ for an unconstrained fit. For a line through zero use u = v = 0.
+
+    D = Σ(xᵢ − u)²
+    m = Σ[(xᵢ − u)(yᵢ − v)] / D
+    b = v − mu
+    residualᵢ = yᵢ − [v + m(xᵢ − u)]
+    SSE = Σ residualᵢ²
+    R² = 1 − SSE / Σ(yᵢ − ȳ)²
+
+A positive residual is above the line. A systematic curve suggests checking the model. Do not remove a measurement simply because it has a large residual. For constant y, R² is undefined. A line through zero may have negative R² because we always compare against the sample mean.
+
+## Uncertainty
+
+The slope standard error is √[SSE / ((n − p)D)], where p is 2 for a free intercept or 1 through the origin. If n = p, no standard error is available. For Q = a m the displayed error is |a| SE(m). For Q = a / m it is |a / m²| SE(m), a first-order approximation that can be unreliable near zero.
+
+These errors assume negligible uncertainty in x, independent errors in transformed y with constant variance and an adequate linear model. Timing, squaring, taking logs and instrument resolution can violate these assumptions. An exact fit to rounded or synthetic data does not prove zero physical uncertainty. No weighting, systematic uncertainty, error bars or confidence intervals are included. Very large offsets compared to the data range can lose floating-point precision. Use sensible units and subtract a known origin if necessary.
