@@ -56,6 +56,43 @@ test('constant response and two-point errors are explicitly undefined', () => {
   assert.equal(f.r2,null);
   assert.equal(f.se,null);
 });
+test('flat voltage cannot imply an RC decay time or a nonzero resistance', () => {
+  for (const [id, xs, voltage] of [['rc', [0.1, 0.2, 0.3], 1.4], ['ohm', [10, 20, 30], 0.1]]) {
+    const p = preset(id);
+    const points = readings(p, xs.map(x => [x, voltage]));
+    const f = fit(points);
+    assert.equal(f.slope, 0);
+    assert.equal(f.intercept, points[0].y);
+    assert.equal(f.r2, null);
+    assert.equal(f.se, 0);
+    assert.deepEqual(f.residuals, [0, 0, 0]);
+    assert.equal(derive(p, f), null);
+  }
+});
+test('a flat response still has a slope when forced through zero', () => {
+  const f = fit(readings(linear, [[1, 0.1], [2, 0.1], [3, 0.1]]), true);
+  near(f.slope, 0.6 / 14);
+  assert.equal(f.intercept, 0);
+  assert.equal(f.r2, null);
+  near(f.residuals[2], 0.1 - 3 * f.slope);
+});
+test('two distinct readings fit exactly even if the midpoint rounds to an endpoint', () => {
+  const base = 2 ** 53;
+  for (const [rows, slope] of [
+    [[[base, 1], [base + 2, 2]], 0.5],
+    [[[1, base], [2, base + 2]], 2]
+  ]) {
+    const f = fit(readings(linear, rows));
+    assert.equal(f.slope, slope);
+    assert.equal(f.r2, 1);
+    assert.deepEqual(f.residuals, [0, 0]);
+    for (const [x, y] of rows) assert.equal(f.predict(x), y);
+  }
+});
+test('a real tiny negative slope still yields an RC time constant', () => {
+  const result = compute('rc', [[0, 1], [1e20, Math.exp(-1)], [2e20, Math.exp(-2)]]);
+  near(result.value / 1e20, 1);
+});
 test('empty rows retain source row numbers and partial pairs fail', () => {
   assert.equal(readings(linear,[['',''],[1,2]])[0].row,2);
   assert.throws(() => readings(linear,[[1,'']]),/Row 1/);

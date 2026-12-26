@@ -2,7 +2,7 @@
 
 Turn two columns of physics lab readings into a graph, inspect the residuals and export the result. Benchplot runs entirely in your browser. It has no server, tracking, accounts or external dependencies.
 
-**[Download Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/download/v0.1.0/Benchplot.html)** · [Release notes](https://github.com/MarkCNathan/benchplot/releases/tag/v0.1.0) · [Starter issues](https://github.com/MarkCNathan/benchplot/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+**[Download Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Release notes](https://github.com/MarkCNathan/benchplot/releases/latest) · [Starter issues](https://github.com/MarkCNathan/benchplot/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee)
 
 Open the downloaded file in a desktop browser. You can disconnect from the internet and keep working. Export results before closing the tab.
 
@@ -40,7 +40,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 ## Help improve Benchplot
 
-- **Lab examples** · [Show how a voltage offset affects an RC discharge fit](https://github.com/MarkCNathan/benchplot/issues/2). You can write the walkthrough in GitHub’s editor without coding.
+- **Lab examples** · [Propose a worked example](CONTRIBUTING.md#a-first-contribution-without-coding) with two columns of readings and a calculation a classmate can check by hand.
 - **JavaScript** · [Let students choose the number of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1). The issue includes a pair of test cases.
 - **Feedback** · [Report a problem](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with a few anonymous readings, their units and the result you expected.
 

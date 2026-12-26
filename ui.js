@@ -112,7 +112,11 @@ function calculate() {
     const fit = Benchplot.fit(points,draft.origin);
     const result = Benchplot.derive(preset,fit);
     model = {points, fit, preset, result};
-    if (!result) $('message').textContent = 'Slope has an unexpected sign or is zero. Check readings and units.';
+    if (!result) {
+      $('message').textContent = preset.id === 'rc' && fit.slope === 0
+        ? 'No voltage decay detected. A zero slope gives no finite time constant.'
+        : 'Slope has an unexpected sign or is zero. Check readings and units.';
+    }
   } catch (e) {
     $('message').textContent = e.message;
   }

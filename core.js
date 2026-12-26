@@ -49,24 +49,32 @@ const Benchplot = (() => {
   function fit(points, origin = false) {
     const n = points.length;
     if (n < 2) throw Error('Enter at least two complete rows to see a fit.');
-    const mean = key => points.reduce((s,p) => s + p[key], 0) / n;
-    const mx = mean('x'), my = mean('y');
     if (points.every(p => p.x === points[0].x)) throw Error('Use at least two distinct x values.');
-    const x0 = origin ? 0 : mx, y0 = origin ? 0 : my;
+    // Average differences, keeping the reference and mean offset separate.
+    // A flat series then centres to exact zeros, even for values like ln(1.4).
+    function center(key) {
+      const ref = points.reduce((a, p) => Math.abs(p[key]) < Math.abs(a) ? p[key] : a, points[0][key]);
+      const offset = points.reduce((sum, p) => sum + (p[key] - ref), 0) / n;
+      return {ref, offset, delta: v => (v - ref) - offset};
+    }
+    const X = center('x'), Y = center('y');
     let xx = 0, xy = 0, total = 0;
     for (const {x,y} of points) {
-      xx += (x - x0) ** 2;
-      xy += (x - x0) * (y - y0);
-      total += (y - my) ** 2;
+      const dx = origin ? x : X.delta(x);
+      const dy = Y.delta(y);
+      xx += dx ** 2;
+      xy += dx * (origin ? y : dy);
+      total += dy ** 2;
     }
     const slope = xy / xx;
-    const intercept = y0 - slope * x0;
-    const predict = x => y0 + slope * (x - x0);
-    const residuals = points.map(p => p.y - predict(p.x));
+    const intercept = origin ? 0 : (Y.ref - slope * X.ref) + (Y.offset - slope * X.offset);
+    const predict = origin ? x => slope * x : x => Y.ref + (Y.offset + slope * X.delta(x));
+    const residuals = points.map(({x, y}) =>
+      origin ? y - predict(x) : Y.delta(y) - slope * X.delta(x));
     const sse = residuals.reduce((s,d) => s + d * d, 0);
     const df = n - (origin ? 1 : 2);
     // Always use a centred baseline for R², including a constrained fit.
-    const r2 = !total || points.every(p => p.y === points[0].y) ? null : 1 - sse / total;
+    const r2 = total === 0 ? null : 1 - sse / total;
     const se = df > 0 ? Math.sqrt(sse / (df * xx)) : null;
     return {slope, intercept, r2, se, residuals, predict};
   }

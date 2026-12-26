@@ -21,6 +21,8 @@ Write x̄ and ȳ for the means. Set u = x̄ and v = ȳ for an unconstrained fit.
 
 A positive residual is above the line. A systematic curve suggests checking the model. Do not remove a measurement simply because it has a large residual. For constant y, R² is undefined. A line through zero may have negative R² because we always compare against the sample mean.
 
+Benchplot calculates the means using differences from a reference reading. This keeps a flat series exactly flat in a free fit. For example, an RC trace of 1.4 V at 0.1, 0.2 and 0.3 s has zero slope after the logarithm. It gives no finite time constant. A tiny nonzero slope can still give a very large estimate, so check the voltage change against the resolution of the meter.
+
 ## Uncertainty
 
 The slope standard error is √[SSE / ((n − p)D)], where p is 2 for a free intercept or 1 through the origin. If n = p, no standard error is available. For Q = a m the displayed error is |a| SE(m). For Q = a / m it is |a / m²| SE(m), a first-order approximation that can be unreliable near zero.
