@@ -105,6 +105,17 @@ function openPaste(text = '') {
 function sourceLabel() {
   return {example:'Simulated example',edited:'Edited example',lesson:'Simulated timing lab',user:'Your readings'}[draft.source];
 }
+function fitLabel() {
+  return draft.origin ? 'Through zero' : 'Free intercept';
+}
+function signed(v) {
+  return (v > 0 ? '+' : '') + fmt(v,8);
+}
+// Keep absolute coordinates distinguishable when the plot labels differences.
+function coordinate(axis, value, digits = 8) {
+  const shifted = axis === 'x' ? model.offsetX : model.offsetY;
+  return shifted ? String(value) : fmt(value,digits);
+}
 function calculate() {
   model = null;
   hideTip();
@@ -114,7 +125,10 @@ function calculate() {
     const points = Benchplot.readings(preset,draft.rows);
     const fit = Benchplot.fit(points,draft.origin);
     const result = Benchplot.derive(preset,fit);
-    model = {points, fit, preset, result};
+    const offsetX = axisOrigin(points.map(p => p.x));
+    const offsetY = axisOrigin(points.map(p => p.y));
+    const shiftedFit = offsetY && axisOrigin([...points.map(p => p.y), ...points.map(p => fit.predict(p.x))]);
+    model = {points, fit, preset, result, offsetX, offsetY, shiftedFit};
     if (!result) {
       $('message').textContent = preset.id === 'rc' && fit.slope === 0
         ? 'No voltage decay detected. A zero slope gives no finite time constant.'
@@ -149,7 +163,9 @@ function draw() {
   $('fit').setAttribute('aria-pressed', String(!residual));
   $('residual').setAttribute('aria-pressed', String(residual));
   $('roundoff').hidden = !(residual && model?.fit.nearRoundoff);
-  chart.setAttribute('aria-describedby', $('roundoff').hidden ? 'summary' : 'summary roundoff');
+  $('axisnote').hidden = !(model?.offsetX || (!residual && model?.shiftedFit));
+  const notes = ['summary','axisnote','roundoff'].filter(id => !$(id).hidden);
+  chart.setAttribute('aria-describedby',notes.join(' '));
   chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + preset.axes[1] + ' against ' + preset.axes[0]);
   marks = plot(chart,chart.clientWidth,chart.clientHeight,Math.min(devicePixelRatio || 1,3),model,residual,draft.selectedRow ?? highlight);
 }
@@ -188,7 +204,7 @@ function updateInspector() {
   ];
   const summary = ['Row ' + p.row];
   for (const [key,label,n] of fields) {
-    const value = (key === 'residual' && n > 0 ? '+' : '') + fmt(n,8);
+    const value = key === 'residual' ? signed(n) : coordinate(key,n);
     $(key+'label').textContent = label;
     $(key+'value').textContent = value;
     summary.push(label + ' ' + value);
@@ -232,7 +248,9 @@ function inspect(e) {
     highlight = hit.row;
     $('rows').rows[hit.row-1].classList.add('mark');
     const tip = $('tip');
-    tip.textContent = 'Row ' + hit.row + '\nx = ' + fmt(hit.x) + '\n' + (draft.residual ? 'Δy' : 'y') + ' = ' + fmt(hit.y);
+    const x = coordinate('x',hit.x,5);
+    const y = draft.residual ? fmt(hit.y) : coordinate('y',hit.y,5);
+    tip.textContent = 'Row ' + hit.row + '\nx = ' + x + '\n' + (draft.residual ? 'Δy' : 'y') + ' = ' + y;
     tip.hidden = false;
     tip.style.left = Math.max(0, Math.min(hit.a + 12,rect.width - tip.offsetWidth)) + 'px';
     tip.style.top = (hit.b > tip.offsetHeight + 10 ? hit.b - tip.offsetHeight - 8 : hit.b + 8) + 'px';
@@ -252,14 +270,14 @@ function download(blob, ext) {
 $('csv').onclick = () => {
   const {points,fit} = model;
   const rows = [['Row', ...preset.columns,'x · '+preset.axes[0],'y · '+preset.axes[1],'Fitted y','Residual','Data source','Fit']];
-  points.forEach((p,i) => rows.push([p.row,...p.raw,p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),draft.origin ? 'Through zero':'Free intercept']));
+  points.forEach((p,i) => rows.push([p.row,...p.raw,p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
   const csv = rows.map(r => r.map(v => typeof v === 'number' ? String(v) : '"' + v.replaceAll('"','""') + '"').join(',')).join('\r\n');
   download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),'csv');
 };
 $('png').onclick = () => {
   const out = document.createElement('canvas');
   const {fit} = model;
-  out.dataset.caption = [sourceLabel(),draft.origin ? 'Through zero':'Free intercept','Slope = ' + fmt(fit.slope),'Intercept = ' + fmt(fit.intercept),$('r2label').textContent + ' = ' + fmt(fit.r2)].join('   ·   ');
+  out.dataset.caption = [sourceLabel(),fitLabel(),'Slope = ' + fmt(fit.slope),'Intercept = ' + fmt(fit.intercept),$('r2label').textContent + ' = ' + fmt(fit.r2)].join('   ·   ');
   plot(out,920,560,2,model,draft.residual,-1,preset.name + '  /  ' + $('charttitle').textContent);
   out.toBlob(b => download(b, 'png'));
 };
@@ -305,5 +323,44 @@ if (handoff) {
 }
 selectExperiment();
 new ResizeObserver(draw).observe(chart);
-window.onbeforeprint = () => { hideTip(); draw(); };
-window.onafterprint = draw;
+// Printing can use a very different page shape from the screen. Draw to a
+// separate canvas at a fixed aspect ratio and keep the editable table intact.
+window.onbeforeprint = () => {
+  if (!model) return;
+  const paper = $('printChart'), table = $('printRows');
+  paper.setAttribute('aria-label', chart.getAttribute('aria-label'));
+  plot(paper,700,285,2,model,draft.residual);
+  $('printFit').textContent = fitLabel();
+  table.replaceChildren();
+  const {points, fit} = model;
+  const caption = table.createCaption();
+  caption.textContent = 'Fitted values and residuals refer to ' + preset.axes[1] + '. Results are rounded for display.';
+  if (fit.nearRoundoff && !draft.residual) caption.textContent += ' Tiny residuals may reflect numerical rounding.';
+  const head = table.createTHead().insertRow();
+  // The raw column is already the plotted value for an identity transform.
+  const axes = ['x','y'].filter((_,i) => preset.transform[i] !== 'identity');
+  const labels = axes.map(axis => axis + ' · ' + preset.axes[axis === 'x' ? 0 : 1]);
+  for (const label of ['Row', ...preset.columns, ...labels, 'Fitted y', 'Residual']) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    head.append(th);
+  }
+  const body = table.createTBody();
+  points.forEach((p,i) => {
+    const row = body.insertRow();
+    const raw = draft.rows[p.row-1].map(v => v.trim());
+    const converted = axes.map(axis => coordinate(axis,p[axis]));
+    const predicted = coordinate('y',fit.predict(p.x));
+    for (const v of [p.row,...raw,...converted,predicted,signed(fit.residuals[i])]) {
+      row.insertCell().textContent = v;
+    }
+  });
+  document.body.classList.add('printing');
+};
+window.onafterprint = () => {
+  document.body.classList.remove('printing');
+  $('printRows').replaceChildren();
+  $('printChart').width = 0;
+  draw();
+};

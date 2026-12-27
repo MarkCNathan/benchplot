@@ -14,6 +14,25 @@ async function openTab(context, link) {
   return tab;
 }
 
+async function report(app, inspect) {
+  await app.emulateMedia({media:'print'});
+  await app.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  try {
+    assert.equal(await app.isVisible('#printChart'), true);
+    assert.equal(await app.isVisible('#chart'), false);
+    // Shrinking the page must preserve round points and readable axis labels.
+    const distortion = await app.locator('#printChart').evaluate(c =>
+      Math.abs((c.clientWidth / c.clientHeight) / (c.width / c.height) - 1));
+    assert.ok(distortion < 0.01);
+    await inspect();
+  } finally {
+    await app.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await app.emulateMedia({media:'screen'});
+  }
+  assert.equal(await app.isVisible('#chart'), true);
+  assert.equal(await app.locator('#printRows tr').count(), 0);
+}
+
 async function check(context, file) {
   const original = await context.newPage();
   await original.goto(pathToFileURL(file).href);
@@ -33,6 +52,10 @@ async function check(context, file) {
   assert.equal(await text('#yvalue'), '4.41');
   assert.match(await text('#residualvalue'), /^\+0\.267755/);
   assert.match(await slider.getAttribute('aria-valuetext'), /Row 2.*4\.41.*Fitted.*4\.14224.*Residual.*s²/);
+  await report(app, async () => {
+    const middle = await app.locator('#printRows tbody tr').nth(1).locator('td').allTextContents();
+    assert.deepEqual(middle, ['2','100','21','1','4.41','4.1422449','+0.2677551']);
+  });
 
   await app.click('#fit');
   assert.equal(await text('#rowlabel'), 'Row 2');
@@ -69,9 +92,30 @@ async function check(context, file) {
   await app.check('#origin');
   assert.equal(await text('#r2label'), 'CENTRED R²');
   assert.equal(await text('#r2'), '0.59091');
+  await report(app, async () => {
+    assert.match(await text('#printFit'), /through zero/i);
+    const line = await app.locator('#printRows tbody tr').first().locator('td').allTextContents();
+    assert.deepEqual(line.slice(0,3), ['1','4','3']);
+    assert.equal(line.length, 5);
+    assert.ok(Math.abs(Number(line[3]) - 32/11) < 1e-7);
+    assert.ok(Math.abs(Number(line[4]) - 1/11) < 1e-7);
+  });
   await app.uncheck('#origin');
   assert.equal(await text('#r2label'), 'R²');
+  await paste('1700000000 20.12345678\n1700000001 20.12345679\n1700000002 20.12345680');
+  assert.equal(await app.isVisible('#axisnote'), true);
+  await app.click('#inspect');
+  await pressed('ArrowRight');
+  assert.equal(await text('#xvalue'), '1700000001');
+  assert.equal(await text('#yvalue'), '20.12345679');
+  await report(app, async () => {
+    const middle = await app.locator('#printRows tbody tr').nth(1).locator('td').allTextContents();
+    assert.equal(middle[1], '1700000001');
+    assert.equal(middle[2], '20.12345679');
+    assert.ok(Math.abs(Number(middle[3]) - 20.12345679) < 1e-12);
+  });
   await paste('1 3\n2 5\n2 5\n3 7');
+  assert.equal(await app.isVisible('#axisnote'), false);
   await app.click('#inspect');
   await pressed('ArrowRight');
   await pressed('ArrowRight');
@@ -96,6 +140,12 @@ async function check(context, file) {
   const rows = readFileSync(await csv.path(), 'utf8').trim().split(/\r?\n/).slice(1);
   assert.deepEqual(rows.map(row => Number(row.split(',')[0])), [1,2,3,5]);
   assert.equal(Number(rows[3].split(',')[6]).toFixed(8), '0.18181818');
+  await report(app, async () => {
+    assert.match(await text('#printFit'), /free intercept/i);
+    assert.deepEqual(await app.locator('#printRows tbody td:first-child').allTextContents(), ['1','2','3','5']);
+    assert.equal(await text('#printRows tbody tr:last-child td:last-child'), '+0.18181818');
+  });
+  assert.equal(await text('#rowlabel'), 'Row 5');
 
   await paste(Array.from({length:500}, (_,i) => [i,2*i].join(' ')).join('\n'));
   await app.click('#inspect');
@@ -110,6 +160,14 @@ async function check(context, file) {
     assert.ok(await app.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'Horizontal overflow at ' + width + 'px');
   }
+  await report(app, async () => {
+    assert.equal(await app.locator('#printRows tbody tr').count(), 500);
+    assert.equal(await text('#printRows tbody tr:last-child td:first-child'), '500');
+  });
+  const pdf = await app.pdf({format:'A4'});
+  assert.equal(pdf.subarray(0,4).toString(), '%PDF');
+  assert.equal(await app.locator('#printRows tr').count(), 0);
+  assert.equal(await app.locator('#rows tr').count(), 500);
 }
 
 async function main() {
@@ -128,7 +186,7 @@ async function main() {
     });
     await check(context, file);
     assert.deepEqual(errors, []);
-    console.log('Passed offline navigation, point inspection, CSV, 500 rows and narrow screens.');
+    console.log('Passed offline navigation, point inspection, CSV, print, 500 rows and narrow screens.');
   } finally {
     await browser.close();
     rmSync(folder, {recursive:true, force:true});

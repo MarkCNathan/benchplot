@@ -28,6 +28,7 @@
   <div class="workspace">
     <section class="card left">
       <div class="head"><h2>Readings</h2><button id="paste" class="link">Paste data</button></div>
+      <table id="printRows"></table>
       <div class="tablebox">
         <table><thead><tr><th scope="col">#</th><th id="c0"></th><th id="c1"></th><th aria-label="Remove row"></th></tr></thead><tbody id="rows"></tbody></table>
       </div>
@@ -36,11 +37,13 @@
       <p id="message" role="alert"></p>
     </section>
     <section class="card right">
-      <div class="head"><h2 id="charttitle">Best-fit line</h2><span id="legend"></span><button class="link" id="png">Save PNG</button></div>
+      <div class="head"><h2 id="charttitle">Best-fit line</h2><span id="legend"></span><span id="printFit"></span><button class="link" id="png">Save PNG</button></div>
       <div class="plot">
         <canvas id="chart" role="img" aria-describedby="summary"></canvas>
+        <canvas id="printChart" role="img"></canvas>
         <div id="tip" hidden></div><div id="hint" hidden></div>
       </div>
+      <p id="axisnote" hidden>Axis labels show any subtracted starting value. The fit and point details use the original coordinates.</p>
       <p id="roundoff" role="status" hidden>These residuals are tiny compared with the plotted readings. The apparent pattern may come from numerical rounding.</p>
       <section id="inspector" aria-label="Point details" hidden>
         <div class="chooser">

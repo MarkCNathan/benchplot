@@ -38,7 +38,9 @@ For a 15-minute class, start on paper with the [student worksheet](docs/classroo
 
 Use two numeric columns with decimal points, no header, up to 500 rows. Tabs, spaces, commas and semicolons work as separators. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
 
-**Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** opens your browser's print dialog.
+**Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
+
+For closely spaced timestamps or other large starting values, an axis can show differences. A tick of 2 on an axis labelled **x − 1700000000** means x = 1700000002. Point details and the fit still use the original coordinates.
 
 ## How to interpret a fit
 

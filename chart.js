@@ -1,3 +1,31 @@
+// A short run of timestamps can share all of their first eight digits.
+// Work in differences before computing ticks and margins, so even an offset
+// larger than the range by many orders of magnitude does not eat the margin.
+function axisOrigin(values) {
+  const lo = Math.min(...values), hi = Math.max(...values);
+  return hi > lo && Math.abs(lo) > (hi - lo) * 1e5 ? lo : 0;
+}
+
+function axisScale(values, count) {
+  const origin = axisOrigin(values);
+  const min = Math.min(...values) - origin, max = Math.max(...values) - origin;
+  const margin = (max - min) * 0.075 || Math.abs(max) * 0.1 || 1;
+  const low = min - margin, high = max + margin, span = high - low;
+  const target = span / Math.max(4, count);
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 2.5, 5, 10].find(m => m * magnitude >= target) * magnitude || target;
+  const first = Math.ceil(low / step);
+  const ticks = [];
+  for (let i = 0; i <= Math.max(4, count) + 2; i++) {
+    const tick = (first + i) * step;
+    if (tick > high) break;
+    const v = Math.abs(tick) < step / 1e5 ? 0 : tick;
+    ticks.push({at:(v - low) / span, text:String(Number(v.toPrecision(9)))});
+  }
+  const title = name => origin ? name + ' − ' + (origin < 0 ? '(' + origin + ')' : origin) : name;
+  return {ticks, title, span, position:v => ((v - origin) - low) / span};
+}
+
 // Canvas renderer shared by the on-screen graph and the high-resolution export.
 function plot(canvas, width, height, density, model, residual, highlight = -1, heading = '') {
   canvas.width = Math.round(width * density);
@@ -9,11 +37,11 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
   if (!model) return [];
   const {points, fit, preset} = model;
   const ink = '#203632', muted = '#586967';
-  function label(text, x, y, align = 'center', style = '12px Arial', color = muted) {
+  function label(text, x, y, align = 'center', style = '12px Arial', color = muted, max = width) {
     g.fillStyle = color;
     g.textAlign = align;
     g.font = style;
-    g.fillText(text, x, y);
+    g.fillText(text, x, y, max);
   }
   function line(x1, y1, x2, y2, color, weight = 1) {
     g.beginPath();
@@ -23,28 +51,10 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
     g.lineWidth = weight;
     g.stroke();
   }
-  function scale(values, count) {
-    let low = Math.min(...values), high = Math.max(...values);
-    const margin = (high - low) * 0.075 || Math.abs(high) * 0.1 || 1;
-    low -= margin;
-    high += margin;
-    const target = (high - low) / count;
-    const magnitude = 10 ** Math.floor(Math.log10(target));
-    const step = [1, 2, 2.5, 5, 10].find(m => m * magnitude >= target) * magnitude || target;
-    const first = Math.ceil(low / step);
-    const ticks = [];
-    for (let i = 0; i <= count + 2; i++) {
-      const tick = (first + i) * step;
-      if (tick > high) break;
-      const v = Math.abs(tick) < step / 1e5 ? 0 : tick;
-      ticks.push({v, text: String(Number(v.toPrecision(8)))});
-    }
-    return {low, high, ticks, position: x => (x - low) / (high - low)};
-  }
   const xs = points.map(p => p.x);
   const ys = residual ? fit.residuals : points.map(p => p.y);
-  const x = scale(xs, Math.max(2, Math.floor((width - 80) / 73)));
-  const y = scale(residual ? [...ys, 0] : [...ys, ...xs.map(fit.predict)], Math.floor(height / 47));
+  const x = axisScale(xs, Math.floor((width - 80) / 73));
+  const y = axisScale(residual ? [...ys, 0] : [...ys, ...xs.map(fit.predict)], Math.floor(height / 47));
   g.font = '12px Arial';
   const left = Math.max(50, ...y.ticks.map(t => g.measureText(t.text).width + 36));
   const right = width - (width < 500 ? 24 : 35);
@@ -59,21 +69,29 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
       label('Residuals are close to numerical precision. The pattern may reflect rounding.', 28, 73, 'left', '14px Arial', '#8d3417');
     }
   }
+  let last = 0;
+  g.font = '12px Arial';
   for (const t of x.ticks) {
-    line(X(t.v), top, X(t.v), bottom, '#e6ece8');
-    label(t.text, Math.min(X(t.v), width - g.measureText(t.text).width/2 - 2), bottom + 18);
+    const pos = left + (right - left) * t.at;
+    const half = g.measureText(t.text).width / 2;
+    const center = Math.min(pos, width - half - 2);
+    if (center - half < last) continue;
+    line(pos, top, pos, bottom, '#e6ece8');
+    label(t.text, center, bottom + 18);
+    last = center + half + 7;
   }
   for (const t of y.ticks) {
-    line(left, Y(t.v), right, Y(t.v), '#e6ece8');
-    label(t.text, left - 10, Y(t.v) + 4, 'right');
+    const pos = bottom - (bottom - top) * t.at;
+    line(left, pos, right, pos, '#e6ece8');
+    label(t.text, left - 10, pos + 4, 'right');
   }
   line(left, bottom, right, bottom, '#a6b8b2');
   line(left, top, left, bottom, '#a6b8b2');
-  label(preset.axes[0], (left+right)/2, height - 7, 'center', 'bold 13px Arial', ink);
+  label(x.title(preset.axes[0]), (left+right)/2, height - 7, 'center', 'bold 13px Arial', ink, right-left+28);
   g.save();
   g.translate(14, (top + bottom)/2);
   g.rotate(-Math.PI/2);
-  label((residual ? 'Residual · ' : '') + preset.axes[1], 0, 0, 'center', 'bold 13px Arial', ink);
+  label(y.title((residual ? 'Residual · ' : '') + preset.axes[1]), 0, 0, 'center', 'bold 13px Arial', ink, bottom-top+14);
   g.restore();
   g.save();
   g.beginPath();
@@ -85,7 +103,12 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
     g.setLineDash([]);
     xs.forEach((v,i) => line(X(v), Y(0), X(v), Y(ys[i]), '#9cbab2', 2));
   } else {
-    line(left,Y(fit.predict(x.low)),right,Y(fit.predict(x.high)),'#006956',2.5);
+    // Anchor the line to one observation minus its residual. Rebuilding
+    // absolute values at the plot edges can round off the axis margins.
+    const reference = points[0];
+    const rise = fit.slope * x.span / y.span;
+    const start = y.position(reference.y) - fit.residuals[0]/y.span - x.position(reference.x)*rise;
+    line(left,bottom-(bottom-top)*start,right,bottom-(bottom-top)*(start+rise),'#006956',2.5);
   }
   g.restore();
   const marks = points.map((p,i) => {
@@ -110,3 +133,4 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
   }
   return marks;
 }
+if (typeof module !== 'undefined') module.exports = {axisOrigin, axisScale};

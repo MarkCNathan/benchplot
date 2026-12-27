@@ -31,6 +31,12 @@ An autoscaled graph can magnify arithmetic roundoff. For example, a 100 Ω resis
 
 The residual view warns when the largest absolute residual is nonzero and at most eight times JavaScript's `Number.EPSILON` times the largest absolute plotted y. This is a display heuristic. It leaves the fitted values, standard error and CSV unchanged. Compare any small discrepancy with the instrument resolution.
 
+## Close readings on a large baseline
+
+If the absolute minimum coordinate is more than 100,000 times a nonzero axis range, the graph labels ticks relative to that minimum. The axis title shows the subtraction. For example, 1700000000, 1700000001 and 1700000002 can appear at 0, 1 and 2 on an axis marked **x − 1700000000**. The fit still reports the intercept at the original x = 0. Reading details, the CSV and the printed table keep the original coordinates. A constant series needs no shift.
+
+The graph cannot recover differences that were already lost on conversion to a JavaScript number. If a clock records extremely large integers, calculate elapsed times from the original data before entry and keep the starting value in your notes.
+
 ## Uncertainty
 
 The slope standard error is √[SSE / ((n − p)D)], where p is 2 for a free intercept or 1 through the origin. If n = p, no standard error is available. For Q = a m the displayed error is |a| SE(m). For Q = a / m it is |a / m²| SE(m), a first-order approximation that can be unreliable near zero.
