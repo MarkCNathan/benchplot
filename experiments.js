@@ -7,6 +7,11 @@ const experiments = [
     transform: ['cmToM', 'tenPeriodsSquared'], positive: [true, true],
     factor: 4 * Math.PI ** 2, inverse: true, formula: 'g = 4π² / slope',
     note: 'Measure from the pivot to the centre of the bob. Time 10 complete oscillations at a small angle. The plot uses T = time / 10.',
+    // Tenths of a second from the timing lesson. Only simulated values are accepted.
+    timingExample(tenths) {
+      if (!Number.isInteger(tenths) || tenths < 180 || tenths > 220) return null;
+      return [[25,10],[100,tenths/10],[225,30]];
+    },
     example: [[20,9.05],[30,10.96],[40,12.82],[50,14.12],[60,15.61],[70,16.73],[80,18.05],[90,19.02]]
   },
   {

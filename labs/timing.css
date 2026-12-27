@@ -1,0 +1,93 @@
+:root{--ink:#182b29;--green:#006956;--muted:#495e59;--line:#d5dfda;--orange:#b5421b;--mint:#e1f3ec;--paper:#f5f6f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header,main,footer{width:min(1060px,92%);margin:auto}
+header,footer,nav,.brand,.controls,.presets,figcaption,.head,.ticks{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:1.45rem;font-weight:750;letter-spacing:-1px;gap:9px}
+.brand span{background:var(--green);width:31px;height:31px;border-radius:8px;display:flex;justify-content:center;align-items:center;gap:3px}
+.brand i{background:white;width:3px;height:11px;transform:skewY(-30deg)}
+.brand i:first-child{height:7px;margin-top:11px}
+.brand i:last-child{height:17px;margin-bottom:5px;background:#aeffbc}
+button,.primary{background:white;color:var(--green);line-height:1.3;font-family:inherit;font-weight:600;font-size:.91rem;border:1px solid var(--line);border-radius:9px;cursor:pointer;padding:10px 15px;text-decoration:none;min-height:42px}
+a{color:var(--green);text-underline-offset:3px}
+button:hover{background:#eaf1ee}
+.primary,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.primary:hover,button[aria-pressed=true]:hover{background:#004f41}
+:focus-visible{outline:3px solid #2461b8;outline-offset:3px}
+h1,h2,p,figure{margin:0}
+h1{font:normal clamp(2.15rem,4.3vw,3.25rem)/1.1 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:1.18rem;line-height:1.25;letter-spacing:-.025em}
+.eyebrow{margin:28px 0 7px;color:var(--green);font:600 .81rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase}
+.intro{margin-top:10px;max-width:78ch;color:var(--muted);font-size:1.06rem}
+.controls,figure,.numbers{background:white;border:1px solid var(--line);border-radius:16px}
+.controls{margin:22px 0 16px;gap:32px;padding:15px 22px}
+label,.ticks{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:500}
+output{display:block;font-size:1.85rem;line-height:1.25;font-weight:700;color:var(--green)}
+.slider{flex:1;min-width:120px}
+input{cursor:pointer;display:block;width:100%;accent-color:var(--green);height:32px;margin:0}
+.ticks{font-size:.83rem}
+.presets{gap:6px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{padding:18px 20px 15px;min-width:0}
+figcaption div{font-size:.93rem;color:var(--muted)}
+figcaption strong{font-size:1.16rem;letter-spacing:-.025em;margin-left:6px;color:var(--green)}
+#delta{color:var(--orange)}
+output,figure,table{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;margin:10px 0 6px;overflow:visible;fill:var(--muted);font-size:14px}
+svg .grid{stroke:#dbe6e1;stroke-width:1}
+svg .axis{stroke:#94aaa1}
+svg .line{stroke:var(--green);stroke-width:2.5}
+svg .guide{stroke-dasharray:6 5;stroke-width:1.8}
+svg .stem{stroke:var(--muted);stroke-width:3}
+svg .middle{stroke:var(--orange)}
+svg circle{stroke:white;stroke-width:2;fill:var(--ink)}
+svg circle.selected{fill:var(--orange)}
+svg .value{font-weight:600;fill:var(--ink)}
+svg .value.selected{fill:var(--orange)}
+figure p{border-top:1px solid #e2eae5;padding-top:11px;font-size:.94rem;color:var(--muted)}
+figure p strong{color:var(--ink)}
+.explain{padding:19px 23px;background:var(--mint);border-radius:14px;margin:16px 0 26px}
+.explain h2{color:var(--green)}
+section p+p,.explain p,.method p{margin-top:6px}
+.numbers{padding:18px 22px}
+.scroll{overflow-x:auto;padding:5px 0 0}
+table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.89rem;color:var(--muted);font-weight:500}
+tbody tr:nth-child(2){background:#fff2e9;color:#953415;font-weight:600}
+.numbers p{margin-top:12px;font-size:.93rem;color:var(--muted)}
+#copied:empty{display:none}
+textarea{width:100%;margin-top:10px;padding:10px;font-size:1rem}
+.method{margin:26px 0;color:var(--muted);max-width:85ch}
+.method h2{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:18px 0 32px;color:var(--muted);font-size:.89rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:900px){
+ .controls{gap:14px;flex-wrap:wrap}.presets{width:100%}.presets button{flex:1}
+ figure{padding:14px}.charts{gap:12px}figcaption{gap:5px;flex-wrap:wrap}
+}
+@media(max-width:730px){
+ .charts{grid-template-columns:1fr}header{padding:12px 0}.brand{font-size:1.15rem;gap:6px}.brand span{height:26px;width:26px}
+ .eyebrow{margin-top:18px;font-size:.74rem}.intro{font-size:1rem}.controls,.numbers,.explain{padding:14px}.controls{margin-top:16px;gap:10px}
+ nav{gap:4px}button,.primary{padding:9px;font-size:.88rem}#print{display:none}
+ .head,footer{flex-wrap:wrap}label,.ticks{font-size:.85rem}output{font-size:1.5rem}.presets button{padding:9px 4px}
+}
+@media(max-width:410px){.slider{min-width:100%}.controls>div:first-child{display:flex;align-items:center;justify-content:space-between;width:100%}.brand span{display:none}}
+@media screen and (max-width:600px){
+ .numbers{padding:12px 9px}.numbers .head{padding:0 4px;gap:8px}
+ table{white-space:normal;table-layout:fixed}th,td{font-size:clamp(.72rem,3.35vw,.88rem);padding:9px 1px}
+ td{white-space:nowrap}th{vertical-align:bottom;line-height:1.2}th span{display:block}
+ svg{font-size:16px}
+}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:white;font-size:10pt}header,main,footer{width:100%}
+ nav,.presets,.slider,footer,.numbers button,.numbers p,#plain,#copied{display:none}
+ header{padding:0 0 6px}.eyebrow{margin:10px 0 4px}h1{font-size:24pt}.intro,.method p{font-size:10pt}
+ .controls{margin:10px 0;display:block;padding:0;border:0}.controls>div:first-child{display:flex;gap:10px;align-items:center}output{font-size:14pt}
+ .charts{grid-template-columns:1fr 1fr}figure{padding:9px}.explain,.method,.numbers{margin:10px 0;padding:9px;break-inside:avoid}
+ h2,figcaption strong{font-size:12pt}th,td{padding:4px}th{font-size:9pt}.scroll{overflow:visible}figure p{font-size:10pt}.charts{break-inside:avoid}
+}
+

@@ -100,7 +100,7 @@ function openPaste(text = '') {
   $('bulk').focus();
 }
 function sourceLabel() {
-  return {example:'Simulated example',edited:'Edited example',user:'Your readings'}[draft.source];
+  return {example:'Simulated example',edited:'Edited example',lesson:'Timing lesson',user:'Your readings'}[draft.source];
 }
 function calculate() {
   model = null;
@@ -218,6 +218,15 @@ for (const id of ['fit','residual']) $(id).onclick = () => {draft.residual = id 
 chart.onpointermove = chart.onpointerdown = inspect;
 chart.onpointerleave = e => {if (e.pointerType !== 'touch') {hideTip(); draw();}};
 for (const p of experiments) $('experiment').add(new Option(p.name,p.id));
+const handoff = /^#timing=(\d{3})$/.exec(location.hash);
+if (handoff) {
+  const pendulum = experiments.find(p => p.id === 'pendulum');
+  const rows = pendulum?.timingExample?.(Number(handoff[1]));
+  if (rows) {
+    $('experiment').value = pendulum.id;
+    drafts.set(pendulum.id, {rows:rows.map(pair => pair.map(String)), source:'lesson', origin:false});
+  }
+}
 selectExperiment();
 new ResizeObserver(draw).observe(chart);
 window.onbeforeprint = () => { hideTip(); draw(); };

@@ -2,7 +2,7 @@
 
 Turn two columns of physics lab readings into a graph, inspect the residuals and export the result. Benchplot runs entirely in your browser. It has no server, tracking, accounts or external dependencies.
 
-**[Download Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Release notes](https://github.com/MarkCNathan/benchplot/releases/latest) · [Starter issues](https://github.com/MarkCNathan/benchplot/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee)
+**[Download Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Try the interactive timing lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing.html) · [Release notes](https://github.com/MarkCNathan/benchplot/releases/latest) · [Starter issues](https://github.com/MarkCNathan/benchplot/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee)
 
 Open the downloaded file in a desktop browser. You can disconnect from the internet and keep working. Export results before closing the tab.
 
@@ -19,6 +19,8 @@ Select **Simple pendulum**, choose **Paste data** and paste these three simulate
 The first column is length in centimetres. The second is time for ten complete swings, in seconds. You should see a slope of 4 s²/m and an estimated **g ≈ 9.8696 m/s²**.
 
 Now change the middle time from 20 to 21 seconds. The line still looks convincing, with R² ≈ 0.997. Switch to **Residuals** and tap the middle point. Its squared period is about 0.268 s² above the fitted line. Both other points fall below it. In a lab, this would be a reason to repeat the timing and check your notes before drawing conclusions.
+
+The [interactive version](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing.html) varies the middle time from 18.0 s to 22.0 s, shows both graphs and hands the simulated readings to a fresh Benchplot tab without replacing work in another tab.
 
 ## Experiments
 
@@ -46,7 +48,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 ## Develop
 
-Extract [the source ZIP](https://github.com/MarkCNathan/benchplot/archive/refs/heads/main.zip) and open `index.html` directly. No build step is needed. With Node.js 20 or later, run `node --test` in this directory. Run `node bundle.mjs` to create a single portable Benchplot.html.
+Extract [the source ZIP](https://github.com/MarkCNathan/benchplot/archive/refs/heads/main.zip) and open `index.html` directly. No build step is needed. With Node.js 20 or later, run `node --test` in this directory. Run `node bundle.mjs` to create portable `Benchplot.html` and `TimingLab.html` files.
 
 - [Contribute an experiment, a worked example or a fix](CONTRIBUTING.md)
 - [Open design questions and acceptance checks](docs/roadmap.md)

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a good fit hide a timing error? · Benchplot</title>
+<meta name="description" content="Change one simulated pendulum reading. See the effect on the fit, the estimate of gravity and the residuals.">
+<link rel="stylesheet" href="timing.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true"><i></i><i></i><i></i></span>Benchplot</div>
+  <nav><button id="print">Print / PDF</button><a class="primary" href="../index.html" target="_blank" rel="noopener" id="notebook">Open Benchplot</a></nav>
+</header>
+<main>
+  <p class="eyebrow">Simple pendulum · Simulated lab</p>
+  <h1>Can a good fit hide a timing error?</h1>
+  <p class="intro">The 100 cm pendulum takes 20 seconds for ten swings. Change the stopwatch reading and see what the straight line misses.</p>
+  <section class="controls" aria-label="Stopwatch controls">
+    <div><label for="seconds">Time for ten swings</label><output for="seconds" id="time">21.0 s</output></div>
+    <div class="slider"><input id="seconds" type="range" min="18" max="22" value="21" step=".1">
+      <div class="ticks" aria-hidden="true"><span>18 s</span><span>20 s</span><span>22 s</span></div>
+    </div>
+    <div class="presets" role="group" aria-label="Set the middle reading">
+      <button data-time="19">1 s early</button><button data-time="20">On time</button><button data-time="21">1 s late</button>
+    </div>
+  </section>
+  <noscript>This experiment needs JavaScript. Enable it and reload to calculate the fits.</noscript>
+  <section class="charts" aria-label="Two views of the same three readings">
+    <figure>
+      <figcaption><h2>Linear fit</h2><div>R² <strong id="r2"></strong></div></figcaption>
+      <svg id="fit" viewBox="0 0 460 235" role="img" aria-label="Squared period in seconds squared versus length in metres. Values in the table below."></svg>
+      <p>Estimated gravity <strong id="gravity"></strong></p>
+    </figure>
+    <figure>
+      <figcaption><h2>Residuals</h2><div>At 1 m <strong id="delta"></strong></div></figcaption>
+      <svg id="residual" viewBox="0 0 460 235" role="img" aria-label="Measured minus fitted squared period, in seconds squared. Values in the table below."></svg>
+      <p id="notice"></p>
+    </figure>
+  </section>
+  <p id="summary" class="sr" aria-live="polite" aria-atomic="true"></p>
+  <section class="explain">
+    <h2>Where did the difference go?</h2>
+    <p id="arithmetic"></p>
+    <p id="interpretation"></p>
+  </section>
+  <section class="numbers">
+    <div class="head"><h2>Check the readings</h2><button id="copy">Copy two columns</button></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Readings and calculated results">
+      <table>
+        <thead><tr><th scope="col">Length <span>(cm)</span></th><th scope="col">10 swings <span>(s)</span></th><th scope="col">T² <span>(s²)</span></th><th scope="col">Fitted T² <span>(s²)</span></th><th scope="col">Residual <span>(s²)</span></th></tr></thead>
+        <tbody id="data"></tbody>
+      </table>
+    </div>
+    <p id="copied" role="status"></p>
+    <textarea id="plain" aria-label="Two columns in centimetres and seconds" hidden readonly rows="3"></textarea>
+    <p><a id="inspect" href="../index.html" target="_blank" rel="noopener">Inspect these readings in Benchplot</a> to export a graph or CSV. In a separate copy of the app, choose <b>Simple pendulum</b> and paste the first two columns with a free intercept.</p>
+  </section>
+  <section class="method">
+    <h2>Try it in the lab</h2>
+    <p>Compare 19 s and 21 s. Do errors of the same size produce the same change in T²? Explain your prediction using T² = (time / 10)².</p>
+    <p>These synthetic readings assume small swings and g = π² m/s². Benchplot fits T² = mL + b with L in metres and calculates g = 4π² / m. A real timing discrepancy is a reason to repeat the measurement and check the length, swing count and release angle. Three readings alone cannot establish the cause.</p>
+  </section>
+</main>
+<footer><span>Calculated on this device</span><a href="https://github.com/MarkCNathan/benchplot" target="_blank" rel="noopener">Source and contributions</a></footer>
+<script src="../experiments.js"></script>
+<script src="../core.js"></script>
+<script src="timing.js"></script>
+</body>
+</html>
+
