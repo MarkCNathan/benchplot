@@ -90,4 +90,3 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px;color:var(--muted);f
  .charts{grid-template-columns:1fr 1fr}figure{padding:9px}.explain,.method,.numbers{margin:10px 0;padding:9px;break-inside:avoid}
  h2,figcaption strong{font-size:12pt}th,td{padding:4px}th{font-size:9pt}.scroll{overflow:visible}figure p{font-size:10pt}.charts{break-inside:avoid}
 }
-

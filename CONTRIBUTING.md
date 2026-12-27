@@ -1,12 +1,12 @@
 # Contribute to Benchplot
 
-We welcome corrections, reproducible lab examples and improvements that make the tool easier to use. Please explain the classroom problem first. Check the issues and [roadmap](docs/roadmap.md) for related work.
+We welcome corrections, reproducible lab examples and improvements that make the tool easier to use. Please explain the classroom problem first. Check the issues and [roadmap](docs/roadmap.md) for related work. If someone already has a change in review, try reproducing it or choose another problem. For a new feature or guide, explain your proposed approach in an issue first so we can avoid overlapping work.
 
 ## A first contribution without coding
 
 1. Pick an experiment you have performed. Reproduce a confusing result or find a step another student might miss.
 2. On GitHub, use **Add file** and **Create new file** to propose a Markdown page under `docs/examples/`. GitHub may offer to create a fork for you.
-3. Include the experimental setup, the two input units, a small table of original readings and one independent calculation. Identify synthetic data clearly. Explain what a student should notice in the residuals and what could invalidate the result.
+3. Include the experimental setup, the two input units, two paste-ready numeric columns without headings and one independent calculation. Put units outside the data block. Identify synthetic data clearly. Explain what a student should notice in the residuals and what could invalidate the result.
 4. Use **Preview** to check the formatting. Propose the change on a new branch and open a pull request. Explain what you checked. You can also report an issue if you are unsure how to fix a problem.
 
 Share only material you have permission to publish under MIT. Remove identifiers and private records. Do not upload scans of lab manuals or other people's assignments.
@@ -18,6 +18,22 @@ Share only material you have permission to publish under MIT. Remove identifiers
 - **chart.js** draws the live and exported graphs. **ui.js** handles input, draft state and exports.
 - Keep the main page usable from a local file without a network connection. Add a known-answer test in **tests/** for a new calculation. Include a case that fails when the input units are wrong.
 - Run `node --test`. For UI changes, try a narrow screen, keyboard navigation, a bad input and the relevant export. Describe what you actually tested and any AI assistance. Never include credentials.
+
+## Check the offline build
+
+Run `node --test` with Node.js 20 or later. The suite also rebuilds both standalone files. For the independent reference comparison, see [the NIST checks](docs/verification.md).
+
+For a manual browser check, copy only `Benchplot.html` into an empty folder, rename it and disconnect from the network. Change a reading, open **Try the timing lab**, select **1 s late** and choose **Open Benchplot**. The new tab should show row 2 with a residual near +0.268 s². The original tab should retain your edit. With **Inspect points** open, check the arrow keys, Home, End and Escape. Try two identical rows and compare the selected reading with its exported CSV row.
+
+The optional automated version uses a local Chrome installation and the development tool `playwright-core`. The app and the regular test suite do not need it. In a clean checkout with npm, run these commands from the repository root.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts playwright-core
+node bundle.mjs
+node checks/browser.cjs
+```
+
+Set `CHROME_PATH` to a Chromium executable if Chrome is installed elsewhere. You can pass a downloaded HTML file as the last argument to the browser check. The check runs that file in an offline browser context.
 
 ## Review
 

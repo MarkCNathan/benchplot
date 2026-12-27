@@ -48,12 +48,16 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
   g.font = '12px Arial';
   const left = Math.max(50, ...y.ticks.map(t => g.measureText(t.text).width + 36));
   const right = width - (width < 500 ? 24 : 35);
-  const top = heading ? 78 : 12, bottom = height - 49;
+  const top = heading ? (residual && fit.nearRoundoff ? 96 : 78) : 12;
+  const bottom = height - 49;
   const X = v => left + (right - left) * x.position(v);
   const Y = v => bottom - (bottom - top) * y.position(v);
   if (heading) {
     label(heading, 28, 31, 'left', 'bold 20px Arial', ink);
     label(canvas.dataset.caption, 28, 55, 'left', '15px Arial');
+    if (residual && fit.nearRoundoff) {
+      label('Residuals are close to numerical precision. The pattern may reflect rounding.', 28, 73, 'left', '14px Arial', '#8d3417');
+    }
   }
   for (const t of x.ticks) {
     line(X(t.v), top, X(t.v), bottom, '#e6ece8');
@@ -84,10 +88,10 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
     line(left,Y(fit.predict(x.low)),right,Y(fit.predict(x.high)),'#006956',2.5);
   }
   g.restore();
-  return points.map((p,i) => {
+  const marks = points.map((p,i) => {
     const a = X(p.x), b = Y(ys[i]);
     g.beginPath();
-    g.arc(a,b,p.row === highlight ? 7 : 5,0,Math.PI*2);
+    g.arc(a,b,5,0,Math.PI*2);
     g.fillStyle = '#dc5728';
     g.fill();
     g.lineWidth = 1.8;
@@ -95,4 +99,14 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
     g.stroke();
     return {a, b, row:p.row, x:p.x, y:ys[i]};
   });
+  // Draw last so even a later reading at the same position can't hide the ring.
+  const active = marks.find(p => p.row === highlight);
+  if (active) {
+    g.beginPath();
+    g.arc(active.a, active.b, 9, 0, Math.PI*2);
+    g.lineWidth = 2;
+    g.strokeStyle = ink;
+    g.stroke();
+  }
+  return marks;
 }

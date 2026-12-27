@@ -61,6 +61,8 @@ function showRows() {
     remove.setAttribute('aria-label','Remove row ' + (i+1));
     remove.onclick = () => {
       draft.rows.splice(i,1);
+      if (draft.selectedRow > i+1) draft.selectedRow--;
+      else if (draft.selectedRow === i+1) draft.selectedRow = null;
       if (!draft.rows.length) draft.rows.push(['','']);
       changed();
       showRows();
@@ -73,7 +75,7 @@ function showRows() {
 }
 
 function changed() {
-  draft.source = ['example','edited'].includes(draft.source) ? 'edited' : 'user';
+  draft.source = ['example','lesson','edited'].includes(draft.source) ? 'edited' : 'user';
 }
 function addRow() {
   if (draft.rows.length >= Benchplot.limit) return;
@@ -82,6 +84,7 @@ function addRow() {
   $('rows').lastElementChild.querySelector('input').focus();
 }
 function replaceRows(rows, source) {
+  draft.selectedRow = null;
   draft.rows = rows;
   draft.source = source;
   showRows();
@@ -89,7 +92,7 @@ function replaceRows(rows, source) {
 }
 function requestReplace(sample) {
   pending = () => replaceRows(sample ? examples() : [['',''],['',''],['','']], sample ? 'example' : 'user');
-  if (draft.source !== 'example' && draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
+  if (!['example','lesson'].includes(draft.source) && draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
   else pending();
 }
 function openPaste(text = '') {
@@ -100,7 +103,7 @@ function openPaste(text = '') {
   $('bulk').focus();
 }
 function sourceLabel() {
-  return {example:'Simulated example',edited:'Edited example',lesson:'Timing lesson',user:'Your readings'}[draft.source];
+  return {example:'Simulated example',edited:'Edited example',lesson:'Simulated timing lab',user:'Your readings'}[draft.source];
 }
 function calculate() {
   model = null;
@@ -130,11 +133,13 @@ function calculate() {
   $('uncertainty').textContent = result?.error != null ? '± ' + fmt(result.error, 2) + ' · 1 SE' : 'SE unavailable';
   $('slope').textContent = fmt(fit?.slope);
   $('intercept').textContent = fmt(fit?.intercept, 4);
+  $('r2label').textContent = draft.origin ? 'Centred R²' : 'R²';
   $('r2').textContent = fmt(fit?.r2);
   $('count').textContent = model ? model.points.length + ' readings' : 'Incomplete';
-  for (const id of ['csv','png','report']) $(id).disabled = !model;
+  for (const id of ['csv','png','report','inspect']) $(id).disabled = !model;
   $('hint').hidden = !!model;
   $('hint').textContent = model ? '' : $('message').textContent;
+  updateInspector();
   draw();
 }
 function draw() {
@@ -143,20 +148,83 @@ function draw() {
   $('legend').textContent = sourceLabel();
   $('fit').setAttribute('aria-pressed', String(!residual));
   $('residual').setAttribute('aria-pressed', String(residual));
+  $('roundoff').hidden = !(residual && model?.fit.nearRoundoff);
+  chart.setAttribute('aria-describedby', $('roundoff').hidden ? 'summary' : 'summary roundoff');
   chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + preset.axes[1] + ' against ' + preset.axes[0]);
-  marks = plot(chart,chart.clientWidth,chart.clientHeight,Math.min(devicePixelRatio || 1,3),model,residual,highlight);
+  marks = plot(chart,chart.clientWidth,chart.clientHeight,Math.min(devicePixelRatio || 1,3),model,residual,draft.selectedRow ?? highlight);
 }
 function hideTip() {
   $('tip').hidden = true;
-  $('rows').querySelector('.mark')?.classList.remove('mark');
+  if (highlight !== -1) $('rows').rows[highlight-1]?.classList.remove('mark');
   highlight = -1;
 }
+
+// Keep the source row separate from the slider index. Blank rows are skipped.
+function updateInspector() {
+  const i = model ? model.points.findIndex(p => p.row === draft.selectedRow) : -1;
+  $('rows').querySelector('.mark')?.classList.remove('mark');
+  $('inspector').hidden = i < 0;
+  $('inspect').setAttribute('aria-expanded',String(i >= 0));
+  if (i < 0) {
+    draft.selectedRow = null;
+    $('announce').textContent = '';
+    return;
+  }
+  const {points,fit} = model;
+  const p = points[i];
+  $('rows').rows[p.row-1].classList.add('mark');
+  const slider = $('point');
+  slider.max = points.length;
+  slider.value = i+1;
+  $('previous').disabled = i === 0;
+  $('next').disabled = i === points.length-1;
+  $('rowlabel').textContent = 'Row ' + p.row;
+  const [x,y] = preset.axes;
+  const fields = [
+    ['x', x, p.x],
+    ['y', y, p.y],
+    ['fitted', 'Fitted ' + y, fit.predict(p.x)],
+    ['residual', 'Residual · ' + y, fit.residuals[i]]
+  ];
+  const summary = ['Row ' + p.row];
+  for (const [key,label,n] of fields) {
+    const value = (key === 'residual' && n > 0 ? '+' : '') + fmt(n,8);
+    $(key+'label').textContent = label;
+    $(key+'value').textContent = value;
+    summary.push(label + ' ' + value);
+  }
+  const description = summary.join(', ');
+  slider.setAttribute('aria-valuetext',description);
+  // The focused slider already announces its value. Other controls need a live update.
+  $('announce').textContent = document.activeElement === slider ? '' : description;
+}
+function selectPoint(index, focus = false) {
+  hideTip();
+  draft.selectedRow = model?.points[index]?.row ?? null;
+  updateInspector();
+  if (draft.selectedRow) {
+    // Scroll only the table, so mobile readers don't lose sight of the graph.
+    const box = document.querySelector('.tablebox');
+    const bounds = box.getBoundingClientRect();
+    const row = $('rows').rows[draft.selectedRow-1].getBoundingClientRect();
+    const top = bounds.top + box.querySelector('thead').offsetHeight;
+    if (row.top < top) box.scrollTop += row.top - top;
+    else if (row.bottom > bounds.bottom) box.scrollTop += row.bottom - bounds.bottom;
+  }
+  if (focus) (draft.selectedRow ? $('point') : $('inspect')).focus();
+  draw();
+}
 function inspect(e) {
+  if (draft.selectedRow && e.type !== 'click') return;
   const rect = chart.getBoundingClientRect();
   let hit, best = 20;
   for (const p of marks) {
     const d = Math.hypot(p.a - (e.clientX-rect.left),p.b - (e.clientY-rect.top));
     if (d < best) {hit = p; best = d;}
+  }
+  if (e.type === 'click') {
+    if (hit) selectPoint(marks.indexOf(hit), true);
+    return;
   }
   if ((hit?.row ?? -1) === highlight) return;
   hideTip();
@@ -191,7 +259,7 @@ $('csv').onclick = () => {
 $('png').onclick = () => {
   const out = document.createElement('canvas');
   const {fit} = model;
-  out.dataset.caption = [sourceLabel(),draft.origin ? 'Through zero':'Free intercept','Slope = ' + fmt(fit.slope),'Intercept = ' + fmt(fit.intercept),'R² = ' + fmt(fit.r2)].join('   ·   ');
+  out.dataset.caption = [sourceLabel(),draft.origin ? 'Through zero':'Free intercept','Slope = ' + fmt(fit.slope),'Intercept = ' + fmt(fit.intercept),$('r2label').textContent + ' = ' + fmt(fit.r2)].join('   ·   ');
   plot(out,920,560,2,model,draft.residual,-1,preset.name + '  /  ' + $('charttitle').textContent);
   out.toBlob(b => download(b, 'png'));
 };
@@ -215,7 +283,15 @@ $('pasteform').onsubmit = e => {
 };
 for (const btn of document.querySelectorAll('[data-close]')) btn.onclick = () => btn.closest('dialog').close();
 for (const id of ['fit','residual']) $(id).onclick = () => {draft.residual = id === 'residual'; hideTip(); draw();};
-chart.onpointermove = chart.onpointerdown = inspect;
+$('inspect').onclick = () => selectPoint(draft.selectedRow ? -1 : 0, true);
+$('dismiss').onclick = () => selectPoint(-1, true);
+$('point').oninput = e => selectPoint(Number(e.target.value)-1);
+$('previous').onclick = () => selectPoint(Number($('point').value)-2, true);
+$('next').onclick = () => selectPoint(Number($('point').value), true);
+$('inspector').onkeydown = e => {
+  if (e.key === 'Escape') selectPoint(-1, true);
+};
+chart.onpointermove = chart.onclick = inspect;
 chart.onpointerleave = e => {if (e.pointerType !== 'touch') {hideTip(); draw();}};
 for (const p of experiments) $('experiment').add(new Option(p.name,p.id));
 const handoff = /^#timing=(\d{3})$/.exec(location.hash);
@@ -224,7 +300,7 @@ if (handoff) {
   const rows = pendulum?.timingExample?.(Number(handoff[1]));
   if (rows) {
     $('experiment').value = pendulum.id;
-    drafts.set(pendulum.id, {rows:rows.map(pair => pair.map(String)), source:'lesson', origin:false});
+    drafts.set(pendulum.id, {rows:rows.map(pair => pair.map(String)), source:'lesson', origin:false, residual:true, selectedRow:2});
   }
 }
 selectExperiment();

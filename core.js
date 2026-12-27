@@ -35,8 +35,11 @@ const Benchplot = (() => {
         const label = 'Row ' + (i + 1) + ' · ' + preset.columns[j];
         if (!number.test(v) || !Number.isFinite(+v) || (+v === 0 && /[1-9]/.test(v.split(/[eE]/)[0]))) throw Error(label + ' needs a number.');
         if (preset.positive[j] && +v <= 0) throw Error(label + ' must be positive.');
-        const z = transforms[preset.transform[j]](+v);
-        if (!Number.isFinite(z) || Math.abs(z) > 1e30 || (z !== 0 && Math.abs(z) < 1e-30)) {
+        const transform = preset.transform[j];
+        const z = transforms[transform](+v);
+        // A log of one is exactly zero. Don't accept a conversion that underflowed to zero.
+        const underflow = z === 0 && +v !== 0 && transform !== 'naturalLog';
+        if (underflow || !Number.isFinite(z) || Math.abs(z) > 1e30 || (z !== 0 && Math.abs(z) < 1e-30)) {
           throw Error(label + ' is out of range. Change units.');
         }
         return z;
@@ -76,7 +79,12 @@ const Benchplot = (() => {
     // Always use a centred baseline for R², including a constrained fit.
     const r2 = total === 0 ? null : 1 - sse / total;
     const se = df > 0 ? Math.sqrt(sse / (df * xx)) : null;
-    return {slope, intercept, r2, se, residuals, predict};
+    // A plot can magnify roundoff into an apparent pattern. Flag it without
+    // changing the fit, rounding individual residuals or hiding small slopes.
+    const peak = Math.max(...residuals.map(Math.abs));
+    const scale = Math.max(...points.map(p => Math.abs(p.y)));
+    const nearRoundoff = peak > 0 && peak <= 8 * Number.EPSILON * scale;
+    return {slope, intercept, r2, se, residuals, predict, nearRoundoff};
   }
 
   function derive(preset, fit) {

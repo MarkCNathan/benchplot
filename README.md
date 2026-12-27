@@ -1,14 +1,14 @@
 # Benchplot
 
-Turn two columns of physics lab readings into a graph, inspect the residuals and export the result. Benchplot runs entirely in your browser. It has no server, tracking, accounts or external dependencies.
+Paste two columns of physics lab readings, fit a line and inspect the difference between each measurement and its prediction. Export a graph, a CSV or a printable report.
 
-**[Download Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Try the interactive timing lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing.html) · [Release notes](https://github.com/MarkCNathan/benchplot/releases/latest) · [Starter issues](https://github.com/MarkCNathan/benchplot/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22%20no%3Aassignee)
+**[Open Benchplot](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/)** · **[Download the offline file](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Try the timing lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing) · [Find a first contribution](#help-improve-benchplot)
 
-Open the downloaded file in a desktop browser. You can disconnect from the internet and keep working. Export results before closing the tab.
+The downloaded file includes both the notebook and the timing lab. Open it in a desktop browser, even without internet access. There are no accounts, installation steps or runtime dependencies. Calculations run on your device. Export before closing or reloading.
 
 ## Can a good fit hide a timing error?
 
-Select **Simple pendulum**, choose **Paste data** and paste these three simulated length and time pairs.
+[Move the stopwatch slider](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing) to test a one-second delay. To try it yourself, select **Simple pendulum**, choose **Paste data** and paste these three simulated length and time pairs.
 
 ```text
 25   10
@@ -18,9 +18,11 @@ Select **Simple pendulum**, choose **Paste data** and paste these three simulate
 
 The first column is length in centimetres. The second is time for ten complete swings, in seconds. You should see a slope of 4 s²/m and an estimated **g ≈ 9.8696 m/s²**.
 
-Now change the middle time from 20 to 21 seconds. The line still looks convincing, with R² ≈ 0.997. Switch to **Residuals** and tap the middle point. Its squared period is about 0.268 s² above the fitted line. Both other points fall below it. In a lab, this would be a reason to repeat the timing and check your notes before drawing conclusions.
+Now change the middle time from 20 to 21 seconds. The line still looks convincing, with R² ≈ 0.997. Switch to **Residuals**. Tap the middle point or choose **Inspect points** and press the right arrow once. Its squared period is about 0.268 s² above the fitted line. Both other points fall below it. In a lab, this would be a reason to repeat the timing and check your notes before drawing conclusions.
 
-The [interactive version](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing.html) varies the middle time from 18.0 s to 22.0 s, shows both graphs and hands the simulated readings to a fresh Benchplot tab without replacing work in another tab.
+[![Benchplot showing a 21 s timing for the middle length, a residual of +0.268 s² and R² of 0.99659](docs/benchplot.png)](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210)
+
+[Open these exact readings](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210) · [Check a fit by hand with NIST reference data](docs/verification.md)
 
 ## Experiments
 
@@ -42,16 +44,19 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 ## Help improve Benchplot
 
-- **Lab examples** · [Propose a worked example](CONTRIBUTING.md#a-first-contribution-without-coding) with two columns of readings and a calculation a classmate can check by hand.
-- **JavaScript** · [Let students choose the number of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1). The issue includes a pair of test cases.
-- **Feedback** · [Report a problem](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with a few anonymous readings, their units and the result you expected.
+Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
+
+- **Physics, no coding** · [Show why a spring's mass hanger changes the intercept](https://github.com/MarkCNathan/benchplot/issues/14) with a short worked example.
+- **JavaScript** · [Support different numbers of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1) or [import decimal commas from spreadsheets](https://github.com/MarkCNathan/benchplot/issues/13).
+- **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
 
-Extract [the source ZIP](https://github.com/MarkCNathan/benchplot/archive/refs/heads/main.zip) and open `index.html` directly. No build step is needed. With Node.js 20 or later, run `node --test` in this directory. Run `node bundle.mjs` to create portable `Benchplot.html` and `TimingLab.html` files.
+Extract [the source ZIP](https://github.com/MarkCNathan/benchplot/archive/refs/heads/main.zip) and open `index.html` directly. No build step is needed. With Node.js 20 or later, run `node --test` in this directory. Run `node bundle.mjs` to create two standalone files. `Benchplot.html` starts with the notebook and `TimingLab.html` starts with the lesson. Either file works on its own.
 
 - [Contribute an experiment, a worked example or a fix](CONTRIBUTING.md)
+- [Optional browser checks](CONTRIBUTING.md#check-the-offline-build) · [Release notes](https://github.com/MarkCNathan/benchplot/releases/latest)
 - [Open design questions and acceptance checks](docs/roadmap.md)
 - [MIT license](LICENSE)
 
-The initial implementation, examples, documentation and tests were generated with OpenAI Codex. Independent checks against classroom measurements and hand calculations are welcome.
+The maintainer uses OpenAI Codex for implementation, examples, documentation and testing. Independent checks against classroom measurements and hand calculations are welcome.

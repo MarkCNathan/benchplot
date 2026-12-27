@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
-const {readings, fit} = require('../core.js');
+const {readings, fit, derive} = require('../core.js');
 const presets = require('../experiments.js');
 
 const pendulum = presets.find(p => p.id === 'pendulum');
@@ -21,7 +21,12 @@ test('all 41 timing settings match the hand-derived fit', () => {
     const t = tenths / 10;
     const d = (t / 10) ** 2 - 4;
     const model = fit(readings(pendulum, pendulum.timingExample(tenths)));
-    near(model.slope, 4 - 4 * d / 49);
+    const slope = 4 - 4 * d / 49;
+    near(model.slope, slope);
+    near(model.intercept, 3 * d / 7);
+    near(derive(pendulum, model).value, 4*Math.PI**2/slope);
+    const total = 1 + (4+d)**2 + 81 - (14+d)**2/3;
+    near(model.r2, 1 - (32*d*d/49)/total);
     [-20, 32, -12].forEach((coefficient, i) =>
       near(model.residuals[i], coefficient * d / 49));
   }
@@ -46,8 +51,12 @@ test('portable builds contain every local dependency', () => {
     assert.doesNotMatch(html, /<script src=/);
     assert.doesNotMatch(html, /rel="stylesheet"/);
     assert.doesNotMatch(html, /__CF\$cv|cdn-cgi/);
+    assert.match(html, /href="#lesson" target="_blank" rel="noopener"/);
+    assert.equal(html.match(/href="#notebook" target="_blank" rel="noopener"/g).length, 2);
+    assert.doesNotMatch(html, /href="(?!#|https:)/);
+    assert.doesNotMatch(html, /Download offline/);
+    assert.match(html, /#timing=/);
+    assert.match(html, /MIT License/);
+    assert.equal(html.match(/const Benchplot =/g).length, 1);
   }
-  assert.match(lesson, /href="Benchplot\.html" target="_blank" rel="noopener"/);
-  assert.match(lesson, /function update\(\)/);
-  assert.match(app, /#timing=/);
 });

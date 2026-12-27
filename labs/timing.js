@@ -125,4 +125,3 @@ control.oninput = update;
 presets.forEach(b => b.onclick = () => {control.value = b.dataset.time; update();});
 byId('print').onclick = () => window.print();
 update();
-

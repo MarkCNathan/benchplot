@@ -93,6 +93,24 @@ test('a real tiny negative slope still yields an RC time constant', () => {
   const result = compute('rc', [[0, 1], [1e20, Math.exp(-1)], [2e20, Math.exp(-2)]]);
   near(result.value / 1e20, 1);
 });
+test('a rounding warning preserves small residuals and depends on the scale of y', () => {
+  const rows = [[0,0],[10,1],[20,2],[30,3]];
+  const ohm = fit(readings(preset('ohm'), rows));
+  assert.ok(ohm.nearRoundoff);
+  assert.ok(ohm.residuals.some(r => r !== 0));
+  assert.ok(ohm.se > 0);
+  assert.equal(fit(readings(linear, rows)).nearRoundoff, false);
+  const small = fit(readings(linear, [[0,0],[1,2e-16],[2,3e-16]]));
+  assert.equal(small.nearRoundoff, false);
+  const shifted = fit(readings(linear, [[0,10],[1,11],[2,12.00001]]));
+  assert.equal(shifted.nearRoundoff, false);
+});
+test('underflow during a unit conversion cannot silently give zero', () => {
+  assert.throws(() => readings(preset('pendulum'), [[10,'1e-200']]), /out of range/);
+  assert.throws(() => readings(preset('ohm'), [['5e-324',1]]), /out of range/);
+  assert.equal(readings(preset('rc'), [[0,1]])[0].y, 0);
+  assert.equal(readings(preset('spring'), [[0,0]])[0].y, 0);
+});
 test('empty rows retain source row numbers and partial pairs fail', () => {
   assert.equal(readings(linear,[['',''],[1,2]])[0].row,2);
   assert.throws(() => readings(linear,[[1,'']]),/Row 1/);
@@ -119,4 +137,13 @@ test('unique preset keys and known transforms', () => {
 for (const p of presets) test(p.name + ' sample provides a usable result', () => {
   const d = compute(p.id,p.example);
   assert.ok(Number.isFinite(d.value) && Number.isFinite(d.error));
+});
+
+test('NIST NoInt2 uses the same slope but a different R² baseline', () => {
+  // Three generated pairs in x,y order. See docs/verification.md for the derivation.
+  const result = fit(readings(linear, [[4,3],[5,4],[6,4]]), true);
+  near(result.slope, 8/11, 1e-14);
+  near(result.se, Math.sqrt((3/11)/(2*77)), 1e-14);
+  near(result.r2, 13/22, 1e-14);
+  [1,4,-4].forEach((r,i) => near(result.residuals[i], r/11, 1e-14));
 });

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchplot · Physics lab notebook</title>
+<meta name="description" content="Plot two columns of lab readings, check a straight-line fit and inspect residuals. Explore a simulated pendulum, then export a graph or CSV.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,9 +17,12 @@
     <div><label class="eyebrow" for="experiment">Experiment</label>
       <div class="pick"><h1 id="name"></h1><select id="experiment" aria-label="Choose experiment"></select></div>
     </div>
-    <div class="tabs" aria-label="Chart view" role="group">
-      <button aria-pressed="true" id="fit">Linear fit</button>
-      <button aria-pressed="false" id="residual">Residuals</button>
+    <div class="views">
+      <div class="tabs" aria-label="Chart view" role="group">
+        <button aria-pressed="true" id="fit">Linear fit</button>
+        <button aria-pressed="false" id="residual">Residuals</button>
+      </div>
+      <button id="inspect" aria-expanded="false" aria-controls="inspector">Inspect points</button>
     </div>
   </section>
   <div class="workspace">
@@ -37,11 +41,28 @@
         <canvas id="chart" role="img" aria-describedby="summary"></canvas>
         <div id="tip" hidden></div><div id="hint" hidden></div>
       </div>
+      <p id="roundoff" role="status" hidden>These residuals are tiny compared with the plotted readings. The apparent pattern may come from numerical rounding.</p>
+      <section id="inspector" aria-label="Point details" hidden>
+        <div class="chooser">
+          <label for="point" id="rowlabel">Row</label>
+          <button id="previous" aria-label="Previous reading">Prev</button>
+          <input type="range" id="point" aria-label="Reading to inspect" min="1" step="1">
+          <button id="next" aria-label="Next reading">Next</button>
+          <button id="dismiss" aria-label="Close point details">×</button>
+        </div>
+        <dl>
+          <div><dt id="xlabel"></dt><dd id="xvalue"></dd></div>
+          <div><dt id="ylabel"></dt><dd id="yvalue"></dd></div>
+          <div><dt id="fittedlabel"></dt><dd id="fittedvalue"></dd></div>
+          <div><dt id="residuallabel"></dt><dd id="residualvalue"></dd></div>
+        </dl>
+        <span id="announce" role="status" class="visually-hidden"></span>
+      </section>
       <div class="metrics" id="summary" aria-live="polite">
         <div class="result"><span id="quantity"></span><strong id="value"></strong><small id="uncertainty"></small></div>
         <div><span>Slope</span><strong id="slope"></strong><small id="formula"></small></div>
         <div><span>Intercept</span><strong id="intercept"></strong><small>At x = 0</small></div>
-        <div><span>R²</span><strong id="r2"></strong><small id="count"></small></div>
+        <div><span id="r2label">R²</span><strong id="r2"></strong><small id="count"></small></div>
       </div>
       <div class="below"><label><input type="checkbox" id="origin"> Force line through zero</label><button id="csv" class="link">Export CSV</button></div>
     </section>
@@ -52,7 +73,7 @@
     <span class="online">
       <a href="labs/timing.html" target="_blank" rel="noopener">Try the timing lab</a>
       <a href="https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html">Download offline</a>
-      <a href="https://github.com/MarkCNathan/benchplot" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/MarkCNathan/benchplot" target="_blank" rel="noopener">Source and contributions</a>
     </span>
   </div>
 </main>
@@ -69,8 +90,8 @@
   <h2>From readings to results</h2>
   <p>Pick an experiment using the title. Replace the illustrative data with your own readings. Enter the units shown above each column. Switching experiments keeps each set until you reload.</p>
   <p><b>Linear fit</b> minimises the sum of squared vertical errors. Only force a zero intercept when the physics and instrument calibration justify it. RC discharge has a free intercept.</p>
-  <p><b>Residuals</b> show measured y minus fitted y. A curve can signal that the straight-line model misses a pattern. Tap a point to identify its row.</p>
-  <p><b>R²</b> compares prediction error to variation about the mean. It is undefined for a constant y and can be negative for a constrained fit.</p>
+  <p><b>Residuals</b> show measured y minus fitted y. A curve can signal that the straight-line model misses a pattern. Tap a point or choose <b>Inspect points</b>. Use the arrow keys to move between readings in table order, even where points overlap. Home and End jump to the first and last readings. Escape closes the details.</p>
+  <p><b>R²</b> compares prediction error to variation about the mean. It is undefined for a constant y. A line forced through zero can give a negative R² if it predicts worse than the mean. Some software uses a zero baseline for this fit, which can give a different R² for the same line.</p>
   <p><b>±</b> is one fit standard error propagated from the slope. It assumes exact x and independent, equally variable errors in plotted y. It excludes calibration and other systematic errors. Two points with a free intercept leave no error estimate.</p>
   <p>CSV contains raw and transformed data, fitted values and residuals. To reuse the data here, paste its two raw reading columns without headings.</p>
   <div class="actions"><button data-close class="primary">Got it</button></div>

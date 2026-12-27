@@ -21,7 +21,15 @@ Write x̄ and ȳ for the means. Set u = x̄ and v = ȳ for an unconstrained fit.
 
 A positive residual is above the line. A systematic curve suggests checking the model. Do not remove a measurement simply because it has a large residual. For constant y, R² is undefined. A line through zero may have negative R² because we always compare against the sample mean.
 
+[Check the slope and residuals by hand](verification.md) using three reference readings. This example shows how a different R² baseline can change the reported number even when the fitted line is identical.
+
 Benchplot calculates the means using differences from a reference reading. This keeps a flat series exactly flat in a free fit. For example, an RC trace of 1.4 V at 0.1, 0.2 and 0.3 s has zero slope after the logarithm. It gives no finite time constant. A tiny nonzero slope can still give a very large estimate, so check the voltage change against the resolution of the meter.
+
+## Very small residuals
+
+An autoscaled graph can magnify arithmetic roundoff. For example, a 100 Ω resistor with simulated currents of 0, 10, 20 and 30 mA and voltages of 0, 1, 2 and 3 V may show residuals around 10⁻¹⁶ V. Those values alone give no evidence of a changing resistance.
+
+The residual view warns when the largest absolute residual is nonzero and at most eight times JavaScript's `Number.EPSILON` times the largest absolute plotted y. This is a display heuristic. It leaves the fitted values, standard error and CSV unchanged. Compare any small discrepancy with the instrument resolution.
 
 ## Uncertainty
 

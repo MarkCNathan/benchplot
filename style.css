@@ -27,6 +27,21 @@ h1{font:normal clamp(30px,4.2vw,48px)/1.12 Georgia,serif;letter-spacing:-1.5px}
 .pick{position:relative;margin-top:4px;width:fit-content}
 .pick:after{content:"";width:10px;height:10px;transform:rotate(45deg);border:solid var(--accent);border-width:0 2px 2px 0;margin:0 6px 5px 5px}
 select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.views{display:flex;gap:10px;align-items:center}
+#inspect{background:white;color:var(--accent);border:1px solid #bdcec5;padding:11px 15px}
+#inspect[aria-expanded=true],#inspect:hover{background:var(--ice);border-color:var(--accent)}
+#inspector{background:#f5f8f6;border-top:1px solid var(--line);padding:8px 18px 15px}
+.chooser{display:flex;align-items:center;gap:10px}
+#rowlabel{min-width:58px;font-size:14px;color:var(--accent);font-weight:650}
+.chooser button{padding:0;width:46px;height:36px;flex-shrink:0;font-size:14px;color:var(--accent)}
+.chooser #dismiss{margin-left:6px;width:34px;color:var(--muted);font-size:24px;font-weight:400}
+#point{margin:0;min-width:0;flex:1;height:30px;accent-color:var(--accent);cursor:pointer}
+#inspector dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 0}
+#inspector dt{color:var(--muted);font-size:14px}
+#inspector dd{margin:2px 0 0;font:600 15px/1.4 var(--mono);overflow-wrap:anywhere}
+#residualvalue{color:var(--orange)}
+#roundoff{padding:9px 18px 14px;margin:0;color:#8d3417;font-size:14px}
+.visually-hidden{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .tabs{gap:0;background:#e1e6e1;padding:4px;border-radius:10px}
 .tabs button{color:var(--muted);padding:8px 20px}
 .tabs [aria-pressed=true]{background:white;color:var(--fg);box-shadow:0 1px 3px #15352d18}
@@ -80,20 +95,23 @@ dialog::backdrop{background:#142a2a60}
 dialog p{margin:12px 0}
 .actions{justify-content:flex-end;margin-top:16px}
 textarea{width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #93a5a2;font:15px/1.6 var(--mono)}
-@media(max-width:1000px){.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:13px 16px}.workspace{gap:12px}#legend{display:none}}
+@media(max-width:1000px){#inspector dl{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:13px 16px}.workspace{gap:12px}#legend{display:none}}
 @media(max-width:780px){
 .bar{height:61px}.brand{font-size:19px}.badge{width:27px;height:27px}
 nav, .bar,.below,.head{gap:4px}button,.below{font-size:14px}nav button,.primary{padding:9px}
 .intro{margin:20px 0 14px;gap:16px}.workspace{display:flex;flex-direction:column}.card{width:100%}
+.views{width:100%;gap:8px}.views .tabs{flex:1}.views .tabs button{padding:8px 9px;white-space:nowrap}
+#inspect{padding:10px}#inspector{padding:8px 12px 13px}.chooser{gap:5px}.chooser #dismiss{margin-left:0}
 .right{order:-1}.plot{margin:12px 10px 0}canvas{height:265px}
 .head{min-height:44px;padding:6px 8px 6px 16px}.below{padding:7px 10px}
 .note{display:block}.note h2{margin-bottom:8px}.tablebox{max-height:350px}
 .metrics strong{font-size:21px}.metrics div,.metrics .result{padding:12px 15px}.tabs{width:100%}.tabs button{flex:1}
 }
+@media(max-width:390px){.views{flex-wrap:wrap}.views .tabs{flex-basis:100%}#inspect{width:100%}}
 @media(max-width:370px){.badge{display:none}nav button,.primary{padding:8px 6px}.below,.rowactions{flex-wrap:wrap}}
 @media print{
 body{background:white;font-size:12px}.bar{height:45px}main,.bar{width:100%}
-nav,.tabs,button,.foot,.pick:after,select,.below,.eyebrow,dialog{display:none!important}
+nav,.views,.tabs,button,.foot,#inspector,.pick:after,select,.below,.eyebrow,dialog{display:none!important}
 .intro{margin:10px 0}h1{font-size:26px}.workspace{display:flex;flex-direction:column}
 .left,.right{width:100%;overflow:visible}.right{order:-1;break-inside:avoid}.tablebox{max-height:none;overflow:visible}
 .head{min-height:30px;padding:5px 15px}.metrics{grid-template-columns:1.45fr 1fr 1fr .85fr}.metrics div,.metrics .result{padding:9px}
