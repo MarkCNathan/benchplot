@@ -33,3 +33,31 @@ If you plot `ln(V)` against time, ideal data gives a straight line. With a posit
 ## The fix
 
 Subtract the offset before fitting, or fit `V(t) = V0 * exp(-t / tau) + c` with `c` as a free parameter. In this example, subtracting 0.10 V from every reading recovers the ideal column exactly, and the two point calculation returns 10.0 s.
+
+## Paste ready data and full fits
+
+Ideal series, time in seconds and voltage in volts, no header:
+
+```text
+0 5.000
+10 1.839
+20 0.677
+30 0.249
+40 0.092
+50 0.034
+```
+
+Series with the +0.10 V offset:
+
+```text
+0 5.100
+10 1.939
+20 0.777
+30 0.349
+40 0.192
+50 0.134
+```
+
+Fitting all six rounded readings gives tau of 10.02 s for the ideal series and 13.50 s with the offset. The full fit is pulled much further than the two point calculation (10.6 s) because the later readings carry more weight in the fit and the offset is a larger fraction of those small voltages.
+
+In the offset fit, the residual is about -0.093 at 40 s and +0.288 at 50 s. The last two residuals have opposite signs, and the residuals bend upwards through the last few points instead of scattering around zero. That upward bend at the tail is the sign of the constant offset.
