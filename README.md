@@ -24,6 +24,8 @@ Now change the middle time from 20 to 21 seconds. The line still looks convincin
 
 [Open these exact readings](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210) · [Check a fit by hand with NIST reference data](docs/verification.md)
 
+For a 15-minute class, start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md) works without printing.
+
 ## Experiments
 
 | Experiment | Enter | Plot | Result |
@@ -46,7 +48,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
-- **Physics, no coding** · [Show why a spring's mass hanger changes the intercept](https://github.com/MarkCNathan/benchplot/issues/14) with a short worked example.
+- **Physics, no coding** · Try the [timing worksheet](docs/classroom/README.md) or check the [spring hanger calculation](https://github.com/MarkCNathan/benchplot/pull/15). Tell us which step was hard to reproduce and what you calculated.
 - **JavaScript** · [Support different numbers of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1) or [import decimal commas from spreadsheets](https://github.com/MarkCNathan/benchplot/issues/13).
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
