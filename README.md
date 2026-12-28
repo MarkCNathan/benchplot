@@ -65,7 +65,7 @@ For closely spaced timestamps or other large starting values, an axis can show d
 
 ## How to interpret a fit
 
-The default is unweighted ordinary least squares with a free intercept. A zero intercept can bias the slope when the instrument has an offset. Inspect the residuals before interpreting a high R². See [the calculations and limitations](docs/methods.md).
+The default is unweighted ordinary least squares with a free intercept. A zero intercept can bias the slope when the instrument has an offset. Inspect the residuals before interpreting a high R². See [the calculations and limitations](docs/methods.md). For a worked case, see [how a voltage offset affects an RC discharge](docs/examples/rc-discharge-offset.md).
 
 ## Help improve Benchplot
 
