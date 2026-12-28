@@ -28,7 +28,7 @@ The offset makes the decay look slower than it really is, because the later, sma
 
 ## What to look for in the residuals
 
-If you plot `ln(V)` against time, ideal data gives a straight line. With a positive offset, the points bend upwards at low voltages, and the residuals at the tail are systematically positive rather than scattered around zero. That curved tail is the clue that an offset is present.
+If you plot `ln(V)` against time, ideal data gives a straight line. With a positive offset, the points bend upwards at low voltages, and the residuals rise from below zero at 40 s to above zero at 50 s. That curved tail is the clue that an offset is present.
 
 ## The fix
 
@@ -58,6 +58,6 @@ Series with the +0.10 V offset:
 50 0.134
 ```
 
-Fitting all six rounded readings gives tau of 10.02 s for the ideal series and 13.50 s with the offset. The full fit is pulled much further than the two point calculation (10.6 s) because the later readings carry more weight in the fit and the offset is a larger fraction of those small voltages.
+Fitting all six rounded readings gives tau of 10.02 s for the ideal series and 13.50 s with the offset. The full fit is pulled much further than the two point calculation (10.6 s) because each log-voltage reading has equal weight, and the offset changes the smaller voltages by a larger fraction.
 
 In the offset fit, the residual is about -0.093 at 40 s and +0.288 at 50 s. The last two residuals have opposite signs, and the residuals bend upwards through the last few points instead of scattering around zero. That upward bend at the tail is the sign of the constant offset.
