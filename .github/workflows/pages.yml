@@ -1,0 +1,76 @@
+name: Publish browser demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'bundle.mjs'
+      - 'index.html'
+      - 'style.css'
+      - 'chart.js'
+      - 'core.js'
+      - 'experiments.js'
+      - 'ui.js'
+      - 'labs/**'
+      - 'LICENSE'
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'bundle.mjs'
+      - 'index.html'
+      - 'style.css'
+      - 'chart.js'
+      - 'core.js'
+      - 'experiments.js'
+      - 'ui.js'
+      - 'labs/**'
+      - 'LICENSE'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bundle.mjs
+      - name: Assemble static site
+        run: |
+          mkdir -p _site/labs
+          cp Benchplot.html _site/index.html
+          cp Benchplot.html _site/Benchplot.html
+          cp core.js experiments.js LICENSE _site/
+          cp labs/timing.html labs/timing.css labs/timing.js _site/labs/
+          cp labs/spring.html _site/labs/
+          touch _site/.nojekyll
+          node checks/pages.cjs _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy site
+        id: deployment
+        uses: actions/deploy-pages@v4

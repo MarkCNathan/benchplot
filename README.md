@@ -2,13 +2,13 @@
 
 Paste two columns of physics lab readings, fit a line and inspect the difference between each measurement and its prediction. Export a graph, a CSV or a printable report.
 
-**[Open Benchplot](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/)** · **[Download the offline file](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Try the timing lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing) · [Find a first contribution](#help-improve-benchplot)
+**[Open Benchplot](https://markcnathan.github.io/benchplot/)** · **[Download the offline file](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html)** · [Try the timing lab](https://markcnathan.github.io/benchplot/labs/timing.html) · [Find a first contribution](#help-improve-benchplot)
 
 The downloaded file includes both the notebook and the timing lab. Open it in a desktop browser, even without internet access. There are no accounts, installation steps or runtime dependencies. Calculations run on your device. Export before closing or reloading.
 
 ## Can a good fit hide a timing error?
 
-[Move the stopwatch slider](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing) to test a one-second delay. To try it yourself, select **Simple pendulum**, choose **Paste data** and paste these three simulated length and time pairs.
+[Move the stopwatch slider](https://markcnathan.github.io/benchplot/labs/timing.html) to test a one-second delay. To try it yourself, select **Simple pendulum**, choose **Paste data** and paste these three simulated length and time pairs.
 
 ```text
 25   10
@@ -20,15 +20,15 @@ The first column is length in centimetres. The second is total time for ten comp
 
 Now change the middle time from 20 to 21 seconds. The line still looks convincing, with R² ≈ 0.997. Switch to **Residuals**. Tap the middle point or choose **Inspect points** and press the right arrow once. Its squared period is about 0.268 s² above the fitted line. Both other points fall below it. In a lab, this would be a reason to repeat the timing and check your notes before drawing conclusions.
 
-[![Benchplot showing a 21 s timing for the middle length, a residual of +0.268 s² and R² of 0.99659](docs/benchplot.png)](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210)
+[![Benchplot showing a 21 s timing for the middle length, a residual of +0.268 s² and R² of 0.99659](docs/benchplot.png)](https://markcnathan.github.io/benchplot/#timing=210)
 
-[Open these exact readings](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210) · [Check a fit by hand with NIST reference data](docs/verification.md)
+[Open these exact readings](https://markcnathan.github.io/benchplot/#timing=210) · [Check a fit by hand with NIST reference data](docs/verification.md)
 
 For a 15-minute class, try the [offline practice kits](docs/classroom/README.md) or start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md#student-activity) works without printing.
 
 ## Same spring, different answer?
 
-[Move the ruler in the two-minute spring lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/spring). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
+[Move the ruler in the two-minute spring lab](https://markcnathan.github.io/benchplot/labs/spring.html). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
 
 ## Experiments
 
