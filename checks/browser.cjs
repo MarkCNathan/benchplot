@@ -146,7 +146,7 @@ async function check(context, file) {
   assert.equal(await text('#c1'), '20 swings (s)');
   assert.equal(await app.locator('#rows input').nth(1).getAttribute('aria-label'), 'Row 1, 20 swings (s)');
   await app.click('#paste');
-  assert.equal(await text('#format'), 'Length (cm)  →  20 swings (s)');
+  assert.equal(await text('#format'), 'Length (cm) → 20 swings (s)');
   await app.click('#importer [data-close]');
   await app.click('#sample');
   assert.equal(await app.locator('#rows input').nth(1).inputValue(), '18.1');
