@@ -26,6 +26,10 @@ Now change the middle time from 20 to 21 seconds. The line still looks convincin
 
 For a 15-minute class, try the [offline practice kits](docs/classroom/README.md) or start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md#student-activity) works without printing.
 
+## Same spring, different answer?
+
+[Move the ruler in the two-minute spring lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/spring). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. The v0.3.0 notebook can fit the copied readings. The interactive spring activity is a separate file.
+
 ## Experiments
 
 | Experiment | Enter | Plot | Result |

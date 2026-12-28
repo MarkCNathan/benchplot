@@ -33,9 +33,10 @@ The optional automated version uses a local Chrome installation and the developm
 npm install --no-save --package-lock=false --ignore-scripts playwright-core
 node bundle.mjs
 node checks/browser.cjs
+node checks/spring.cjs
 ```
 
-Set `CHROME_PATH` to a Chromium executable if Chrome is installed elsewhere. You can pass a downloaded HTML file as the last argument to the browser check. The check runs that file in an offline browser context.
+Set `CHROME_PATH` to a Chromium executable if Chrome is installed elsewhere. You can pass a downloaded HTML file as the last argument to the browser check. The check runs that file in an offline browser context. The spring check opens the separate activity, moves through all five masses with the keyboard and verifies each choice of ruler reference and fit against known values.
 
 ## Review
 

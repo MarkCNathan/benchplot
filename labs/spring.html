@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Same spring, different answer? · Benchplot</title>
+<meta name="description" content="Move a ruler’s zero, fit the same spring twice and decide which measurement to check. A two-minute physics experiment with simulated readings.">
+<style>
+:root{--green:#006653;--deep:#123632;--dim:#445e59;--rule:#d3dfd9;--paper:#f4f6f1;--rust:#a13c16;--mint:#dff4ea;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{font:16px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--deep);margin:0;background:var(--paper)}
+main,header,footer{width:min(1100px,93%);margin:auto}
+header,footer,.read,.control,.field,.key,.head,.mark{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.read,.control,.head{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--rule)}
+.mark{font-size:21px;letter-spacing:-.7px;font-weight:750;text-decoration:none;color:var(--deep);gap:9px}
+a{color:var(--green);text-underline-offset:3px}
+header>span,.dim,footer,.help{color:var(--dim);font-size:14px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,4.5vw,47px);letter-spacing:-.046em;line-height:1.1;margin:25px 0 10px}
+h2{font-size:19px;letter-spacing:-.45px}h3{font-size:16px}
+.intro{max-width:74ch;color:var(--dim);font-size:17px;margin-bottom:22px}
+.lab{display:grid;grid-template-columns:37fr 63fr;gap:16px;align-items:start}
+.panel,details{border:1px solid var(--rule);background:white;border-radius:15px;padding:20px;min-width:0}
+.key{gap:14px;color:var(--dim);font-size:14px}
+.field{gap:6px;flex:1 1 auto}
+.control{gap:7px 10px;margin:13px 0}
+button,summary,input{font:inherit;cursor:pointer}
+button{color:var(--deep);border:1px solid #acc3bb;background:white;border-radius:9px;padding:9px 12px;min-height:42px;font-size:14px;font-weight:650;line-height:1.2}
+button[aria-pressed="true"],button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:hover{box-shadow:0 0 0 2px #98cebb}
+:focus-visible{outline:3px solid #266cd4;outline-offset:3px}
+.field button{flex:1}
+.chip{font:600 13px var(--mono);color:var(--green)}
+#rig,#plot{display:block;width:100%;height:auto;overflow:visible;user-select:none}
+#rig{max-width:325px;margin:6px auto}
+#plot{margin:12px 0 6px}
+#rig text,#plot text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:26px;accent-color:var(--green);margin:4px 0}
+output,.num{font-variant-numeric:tabular-nums}
+.read output{font-size:17px;font-weight:700}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1.32fr .92fr 1fr;gap:8px;border-block:1px solid var(--rule);margin:13px 0;padding:12px 0}
+.stats span{display:block;font-size:13px;color:var(--dim)}
+.stats b{display:block;font-variant-numeric:tabular-nums;font-size:clamp(16px,2.2vw,23px);letter-spacing:-.55px}
+.stats #k{color:var(--green)}
+.bad #k,.bad #bias{color:var(--rust)}
+#reason{font-size:15px;background:var(--mint);padding:12px 15px;border-radius:10px}
+.bad #reason{background:#fff0e5;color:#73300e}
+.explain{display:flex;gap:12px;align-items:baseline;margin:16px 0}
+.explain b{color:var(--green);white-space:nowrap}
+details{margin-top:12px;padding:0}
+summary{font-weight:650;padding:14px 18px}
+details[open] summary{border-bottom:1px solid var(--rule)}
+.inside{padding:12px 18px 18px}
+.inside p+p,.inside p+button{margin-top:10px}
+#readings{font:15px/1.6 var(--mono);tab-size:8;white-space:pre;width:100%;padding:10px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:12px 0;resize:vertical;color:var(--deep)}
+footer{margin:30px auto;padding:16px 0 24px;border-top:1px solid var(--rule);gap:8px 25px}
+.help{margin-top:8px}.line{display:inline-block;width:19px;height:3px;background:var(--green);vertical-align:middle;margin-right:6px}
+.dot{display:inline-block;width:10px;height:10px;background:var(--rust);border-radius:50%;margin-right:6px}
+@media(max-width:775px){.lab{grid-template-columns:1fr}.panel{padding:15px}#rig{max-width:303px}.intro{font-size:16px}header{gap:6px}header>span{font-size:12px}.explain{display:block}.explain b{display:block;margin-bottom:4px}.field{flex-basis:100%}.stats b{font-size:clamp(15px,3.9vw,21px)}}
+@media(max-width:410px){.stats{grid-template-columns:1fr 1fr}.stats>div:first-child{grid-column:span 2;display:flex;align-items:baseline;justify-content:space-between}.stats #k{font-size:22px}.control button{padding:8px 6px}.panel{padding:13px}header{padding:12px 0}.head .key{gap:10px}.chip{font-size:12px}h1{margin-top:18px}#plot text{font-size:18px}}
+@media print{body{background:white;font-size:12px}main,header,footer{width:100%}header{padding:6px}h1{font-size:26px}h2{font-size:16px}.intro{font-size:14px}.lab{grid-template-columns:36fr 64fr;gap:8px}.panel{padding:10px;break-inside:avoid}#rig{width:205px}#plot{max-height:220px}.stats b{font-size:14px}.stats span{font-size:11px}button{font-size:12px;min-height:28px;padding:4px}button[aria-pressed=false],input,.scale,details,.key{display:none}button[aria-pressed=true]{color:var(--deep);background:white}#reason,footer,.dim,.help{font-size:12px}}
+</style>
+<header>
+  <a class="mark" href="https://github.com/MarkCNathan/benchplot"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#006653"/><path fill="white" d="M7 17l3-2v7l-3 2zM13 12l3-2v11l-3 2z"/><path fill="#acfac1" d="M19 8l3-2v15l-3 2z"/></svg>Benchplot</a>
+  <span>Spring extension · 2 min · Simulated data</span>
+</header>
+<main>
+  <h1>Same spring, different answer?</h1>
+  <p class="intro">A student sets a ruler to zero with a 50 g hanger on the spring. The recorded mass includes the hanger. What happens to the fitted spring constant if the line must pass through zero?</p>
+  <div class="lab">
+    <section class="panel" aria-labelledby="meterTitle">
+      <div class="head"><h2 id="meterTitle">1. Set the ruler</h2><span class="chip" id="extension">4 cm</span></div>
+      <div class="control">
+        <div class="field" role="group" aria-label="Ruler reads zero with">
+          <button id="hanger" aria-pressed="true">Empty hanger</button><button id="bare" aria-pressed="false">Bare spring</button>
+        </div>
+      </div>
+      <svg id="rig" viewBox="0 0 320 252" role="img" aria-labelledby="rigTitle">
+        <title id="rigTitle">Spring and ruler</title>
+        <defs>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" stroke="#d8e9e0" stroke-width="1" fill="none"/></pattern>
+          <linearGradient id="metal"><stop stop-color="#96bab1"/><stop offset=".45" stop-color="#e1eee9"/><stop offset="1" stop-color="#6a9c90"/></linearGradient>
+        </defs>
+        <rect x="1" y="1" width="318" height="250" fill="#f2f8f4" rx="11"/><rect x="1" y="1" width="318" height="250" fill="url(#grid)" rx="11"/>
+        <path d="M20 229H74M55 229V14H161" fill="none" stroke="#2d5049" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+        <path d="M119 15V23" stroke="#2d5049" stroke-width="3"/>
+        <g id="rule"></g>
+        <path id="coil" fill="none" stroke="#277f71" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.9"/>
+        <g id="tray"></g><g id="pointer"></g>
+      </svg>
+      <div class="read"><label for="load">Total mass</label><output for="load" id="mass">150 g</output></div>
+      <input aria-describedby="massNote" type="range" id="load" min="0" max="4" step="1" value="2">
+      <div class="scale" aria-hidden="true"><span>50</span><span>100</span><span>150</span><span>200</span><span>250 g</span></div>
+      <p class="help" id="massNote">Select one of the five readings. The hanger alone weighs <b>0.4905&nbsp;N</b>.</p>
+      <div class="read"><span>Force on the spring</span><output for="load" id="force">1.4715 N</output></div>
+    </section>
+    <section class="panel" id="results" aria-labelledby="graphTitle">
+      <div class="head"><h2 id="graphTitle">2. Fit the readings</h2><div class="key"><span><i class="line"></i>Fit</span><span><i class="dot"></i>Selected</span></div></div>
+      <div class="control"><div class="field" role="group" aria-label="Fit method">
+        <button id="free" aria-pressed="true">Free intercept</button><button id="forced" aria-pressed="false">Force through zero</button>
+      </div></div>
+      <svg id="plot" viewBox="0 0 460 212" role="img" aria-labelledby="plotTitle"><title id="plotTitle">Force against extension</title><g id="drawing"></g></svg>
+      <div class="read"><span>Measured − fitted force</span><output id="resid">0 N</output></div>
+      <div class="stats">
+        <div><span>Spring constant k</span><b id="k">24.525 N/m</b></div>
+        <div><span>Intercept</span><b id="intercept">0.4905 N</b></div>
+        <div><span>Bias in k</span><b id="bias">0%</b></div>
+      </div>
+      <p id="reason" role="status"></p>
+    </section>
+  </div>
+  <noscript><p>Enable JavaScript to change the fit. The worked example below also explains the calculation.</p></noscript>
+  <div class="explain"><b>Try this</b><span>Select <strong>Force through zero</strong> and switch the ruler between <strong>Empty hanger</strong> and <strong>Bare spring</strong>. Which setting fixes the mismatch? Explain it using the 50 g point.</span></div>
+  <details>
+    <summary>Check the physics by hand</summary>
+    <div class="inside">
+      <p>Adding 50 g adds 0.050 × 9.81 = 0.4905 N of force and 0.020 m of extension. The spring constant is 0.4905 ÷ 0.020 = <b>24.525 N/m</b>. This model assumes static equilibrium and a linear spring.</p>
+      <p>When the ruler is zeroed with the hanger, the point at 0 cm already carries 0.4905 N. Forcing the line through zero gives k = Σ(xF) ÷ Σ(x²) = 0.3924 ÷ 0.012 = <b>32.7 N/m</b>, where x is in metres. This is one third too high.</p>
+      <p>At the bare spring reference the first point is at 2 cm. Now a line through zero is consistent with the loads. In a real experiment measure the unloaded length before deciding whether to force the fit. An intercept alone cannot tell you the cause.</p>
+    </div>
+  </details>
+  <details id="repeat">
+    <summary>Reproduce the current setup in Benchplot</summary>
+    <div class="inside">
+      <label for="readings">Simulated extension in cm and total mass in g</label>
+      <textarea id="readings" readonly rows="5" spellcheck="false"></textarea>
+      <div class="head"><button class="primary" id="copy">Copy readings</button><a href="https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/" target="_blank" rel="noopener">Open notebook in a new tab</a></div>
+      <p role="status" id="copied"></p><p id="steps"></p>
+    </div>
+  </details>
+  <details><summary>Give feedback in one sentence</summary><div class="inside">
+    <p>Which step made you stop and think? Tell the person running the activity, or <a href="https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md">describe a problem on GitHub</a>. Posts on GitHub are public. Use only the simulated readings and leave out personal details.</p>
+  </div></details>
+</main>
+<footer><span>Based on <a href="https://github.com/MarkCNathan/benchplot/pull/15">THEclaudi1’s worked example</a> · Built with OpenAI Codex</span><a href="https://github.com/MarkCNathan/benchplot/blob/main/LICENSE">MIT licence</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const values=[50,100,150,200,250];
+let bare=false,forced=false;
+const n=(x,digits=4)=>String(Number(x.toFixed(digits)));
+const ink='#123632',green='#006653',rust='#a13c16';
+function label(x,y,t,size=13,anchor='middle',color=ink){
+  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="'+anchor+'" fill="'+color+'">'+t+'</text>';
+}
+function line(x,y,u,v,c='#d4e1db',w=1,dash=''){
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+}
+function apparatus(i,cm){
+  const zero=bare?66:88,end=88+i*22;
+  let ruler='<rect x="208" y="'+(zero-10)+'" width="61" height="130" rx="4" fill="#fff" stroke="#aabeb7"/>';
+  for(let j=0;j<=10;j++){
+    const y=zero+j*11;
+    ruler+=line(208,y,j%2?216:224,y,'#35625c',1.5);
+    if(!(j%2))ruler+=label(234,y+4,j,13,'start');
+  }
+  $('rule').innerHTML=ruler+label(239,zero+137,'cm',13);
+  // Eleven turns between fixed ends, with a pitch set by the selected load.
+  const pitch=(end-32)/11;
+  let wire='M119 23L104 27';
+  for(let j=0;j<11;j++){
+    const top=27+j*pitch;
+    wire+=' C104 '+n(top-1,2)+' 134 '+n(top+pitch/2-1,2)+' 134 '+n(top+pitch/2,2);
+    wire+=' S104 '+n(top+pitch-1,2)+' 104 '+n(top+pitch,2);
+  }
+  $('coil').setAttribute('d',wire+' L119 '+end);
+  const shelf=end+45;
+  let tray=line(119,end,119,shelf,ink,2.5)
+    +'<rect x="82" y="'+shelf+'" width="74" height="9" fill="'+ink+'" rx="2"/>';
+  for(let j=0;j<i;j++)tray+='<rect x="88" y="'+(shelf-9*j-9)+'" width="62" height="8" fill="url(#metal)" stroke="#35665e" rx="2"/>';
+  $('tray').innerHTML=tray;
+  $('pointer').innerHTML=line(119,end,197,end,rust,2.2)
+    +'<path d="M194 '+(end-5)+'l11 5 -11 5z" fill="'+rust+'"/>'
+    +label(173,end-9,cm+' cm',14,'middle',rust);
+  $('rigTitle').textContent=values[i]+' g total, '+cm+' cm from the '+(bare?'unloaded':'hanger-only')+' reference.';
+}
+function plot(rows,m,b,i){
+  const X=x=>44+x*38.9,Y=y=>170-y*47;
+  let s=label(6,16,'Force (N)',14,'start')+label(433,207,'Extension (cm)',14,'end');
+  for(let y=0;y<=3;y++)s+=line(44,Y(y),433,Y(y))+label(32,Y(y)+5,y,14,'end');
+  for(let x=0;x<=10;x+=2)s+=line(X(x),29,X(x),170)+label(X(x),187,x,14);
+  s+=line(44,29,44,170,'#7d9b94')+line(44,170,433,170,'#7d9b94');
+  const last=rows[4].cm;
+  s+=line(X(0),Y(b),X(last),Y(b+m*last/100),green,2.8);
+  for(let j=0;j<rows.length;j++){
+    const {cm,F}=rows[j],x=X(cm),y=Y(F);
+    if(forced&&!bare)s+=line(x,y,x,Y(m*cm/100),j===i?rust:'#708d86',j===i?2.5:1.6,'3 2');
+    if(j===i)s+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="white" stroke="'+rust+'" stroke-width="2"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(j===i?rust:ink)+'" stroke="white" stroke-width="1"/>';
+  }
+  $('drawing').innerHTML=s;
+  $('plotTitle').textContent='Force in N against extension in cm. '+rows.map(({cm,F})=>cm+' cm at '+n(F)+' N').join(', ')+'. Slope '+n(m)+' N/m.';
+}
+function draw(){
+  const i=Number($('load').value);
+  const rows=values.map((g,j)=>({g,cm:2*(j+Number(bare)),x:0.02*(j+Number(bare)),F:g/1000*9.81}));
+  const sum=f=>rows.reduce((s,r)=>s+f(r),0);
+  const mx=forced?0:sum(r=>r.x)/rows.length,my=forced?0:sum(r=>r.F)/rows.length;
+  const m=sum(r=>(r.x-mx)*(r.F-my))/sum(r=>(r.x-mx)**2),b=my-m*mx;
+  const {g,cm,x,F}=rows[i],error=F-(m*x+b);
+  const delta=Math.abs(error)<1e-12?'0':(error>0?'+':'−')+n(Math.abs(error));
+  for(const [key,val] of Object.entries({bare,forced,free:!forced,hanger:!bare}))$(key).setAttribute('aria-pressed',String(val));
+  $('mass').textContent=g+' g';
+  $('load').setAttribute('aria-valuetext',g+' grams total, '+cm+' centimetres, '+n(F)+' newtons, residual '+delta+' newtons');
+  $('force').textContent=n(F)+' N';
+  $('extension').textContent=cm+' cm';
+  $('k').textContent=n(m)+' N/m';
+  $('intercept').textContent=n(b)+' N';
+  $('resid').textContent=delta+' N';
+  $('bias').textContent=n(100*(m/24.525-1),1)+'%';
+  $('results').classList.toggle('bad',forced&&!bare);
+  $('reason').textContent=bare
+    ?'At 50 g the spring already stretches 2 cm. Both fits now give the same spring constant of 24.525 N/m.'
+    :forced?'At 0 cm the fit predicts 0 N, but the hanger already pulls with 0.4905 N. The fit gives 32.7 N/m, one third too high.'
+    :'The intercept accounts for the hanger. The slope gives 24.525 N/m. Try forcing the line through zero.';
+  $('readings').value=rows.map(r=>r.cm+'\t'+r.g).join('\n');
+  $('steps').textContent='Choose Spring extension → Paste data. Paste the five rows, then select Use readings. '+(forced?'Check':'Uncheck')+' Force line through zero. Compare the spring constant and the residual for row '+(i+1)+'.';
+  $('copied').textContent='';
+  apparatus(i,cm);plot(rows,m,b,i);
+}
+$('load').oninput=draw;
+$('hanger').onclick=()=>{bare=false;draw()};
+$('bare').onclick=()=>{bare=true;draw()};
+$('free').onclick=()=>{forced=false;draw()};
+$('forced').onclick=()=>{forced=true;draw()};
+$('copy').onclick=async()=>{
+  const text=$('readings').value;
+  try{await navigator.clipboard.writeText(text);if(text===$('readings').value)$('copied').textContent='Five simulated readings copied.'}
+  catch{if(text!==$('readings').value)return;$('readings').focus();$('readings').select();$('copied').textContent='Readings selected. Use your device’s Copy command.'}
+};
+draw();
+</script>
+</html>
