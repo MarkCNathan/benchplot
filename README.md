@@ -36,7 +36,7 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 | RC discharge | s, positive V | ln(V / 1 V) vs t | τ = −1 / slope |
 | Custom linear fit | x, y | y vs x | slope in y units per x unit |
 
-Use two numeric columns with decimal points, no header, up to 500 rows. Tabs, spaces, commas and semicolons work as separators. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
+Use two numeric columns with decimal points, no header, up to 500 rows. Tabs, spaces, commas and semicolons work as separators. For spreadsheet data with decimal commas, enable **Decimal commas (tab-separated cells)** in the paste dialog. Use tabs between exactly two values per row, without thousands separators or mixed decimal conventions; imported readings and CSV exports use decimal points. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
 
 **Keyboard** · From **Paste data**, press Tab to reveal **Skip table**, then Enter to jump to the reading actions. If Tab skips buttons on a Mac, try Option+Tab. From **Inspect points**, press Enter and use the arrow keys to compare readings, including points that overlap. Escape closes the details.
 

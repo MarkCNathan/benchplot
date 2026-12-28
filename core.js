@@ -12,7 +12,24 @@ const Benchplot = (() => {
   const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 
   // Keep empty fields visible so an import cannot silently shift a column.
-  function parse(text) {
+  function parse(text, decimalComma = false) {
+    if (decimalComma) {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+      const rows = [];
+      for (const [i, line] of lines.entries()) {
+        // Ignore blank lines, but keep a tab-only row so empty cells are rejected.
+        if (!line.trim() && !line.includes('\t')) continue;
+        const pair = line.split('\t').map(cell => cell.trim());
+        const normalized = pair.map(cell => cell.replace(',', '.'));
+        if (pair.length !== 2 || pair.some(cell => cell.includes('.')) ||
+            !normalized.every(cell => number.test(cell) && Number.isFinite(+cell))) {
+          throw Error('Check line ' + (i + 1) + '. Use two tab-separated numbers with decimal commas, no thousands separators or header.');
+        }
+        rows.push(normalized);
+      }
+      if (!rows.length || rows.length > limit) throw Error('Provide 1 to 500 rows of numbers.');
+      return rows;
+    }
     const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).filter(s => s.trim());
     if (!lines.length || lines.length > limit) throw Error('Provide 1 to 500 rows of numbers.');
     return lines.map((line, i) => {

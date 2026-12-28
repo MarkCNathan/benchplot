@@ -86,7 +86,8 @@
 <dialog id="importer" aria-labelledby="pasteTitle">
   <form id="pasteform">
     <h2 id="pasteTitle">Paste two columns</h2>
-    <p id="format"></p><p id="pasteHelp">Use a tab, comma, space or semicolon between numbers. Omit headers. Import replaces this experiment’s readings.</p>
+    <p id="format"></p><p id="pasteHelp">By default, use decimal points and a tab, comma, space or semicolon between numbers. With decimal commas, separate the two cells by a tab only. Omit thousands separators and headers. Import replaces this experiment’s readings.</p>
+    <p><label><input type="checkbox" id="decimalComma"> Decimal commas (tab-separated cells)</label></p>
     <textarea id="bulk" rows="8" required spellcheck="false" aria-label="Two columns of readings" aria-describedby="format pasteHelp importerror"></textarea>
     <p id="importerror" role="alert"></p>
     <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Use readings</button></div>

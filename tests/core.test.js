@@ -120,6 +120,24 @@ test('empty rows retain source row numbers and partial pairs fail', () => {
 test('paste accepts common delimiters and scientific notation', () => {
   assert.deepEqual(parse('1,2\r\n 3  4\n5;6\n7\t-8e-3'),[['1','2'],['3','4'],['5','6'],['7','-8e-3']]);
 });
+test('decimal-comma paste is opt-in and normalizes tab-delimited spreadsheet cells', () => {
+  const text = '1,5\t2,75\r\n3,5\t7,25';
+  const rows = parse(text, true);
+  assert.deepEqual(rows, [['1.5','2.75'],['3.5','7.25']]);
+  const result = fit(readings(linear, rows));
+  near(result.slope, 2.25);
+  near(result.intercept, -0.625);
+  assert.deepEqual(parse(' -2,5\t+3\r\n0\t-4,25', true), [['-2.5','+3'],['0','-4.25']]);
+  assert.deepEqual(parse('1,2'), [['1','2']]);
+  assert.throws(() => parse(text), /Check line 1/);
+  assert.throws(() => readings(preset('pendulum'), parse('-1,5\t2', true)), /positive/);
+});
+test('decimal-comma paste rejects malformed second rows and mixed conventions', () => {
+  for (const row of ['1,2', '1,2\t2,3\t4', '\t2,3', '1,2\t', '\t', '1.5\t2,3',
+    '1,2\t2.3', '1.234,5\t2', '1 234,5\t2', '1,234,5\t2', '1,2\t=3', '1,2e999\t3']) {
+    assert.throws(() => parse('1,5\t2,75\n' + row, true), /Check line 2/, row);
+  }
+});
 test('malformed input is rejected without dropping any bad cells', () => {
   for (const s of ['x,y','1,,2','1,','0x20 2','1 Infinity','1e999 2','1,=5+6','1 2 3','1\t2\t','1 2\n'.repeat(501)]) {
     assert.throws(() => parse(s),Error);
