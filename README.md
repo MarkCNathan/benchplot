@@ -16,7 +16,7 @@ The downloaded file includes both the notebook and the timing lab. Open it in a 
 225  30
 ```
 
-The first column is length in centimetres. The second is time for ten complete swings, in seconds. You should see a slope of 4 s²/m and an estimated **g ≈ 9.8696 m/s²**.
+The first column is length in centimetres. The second is total time for ten complete swings, in seconds. The **Oscillations timed** control starts at 10. If you time 20 swings, set it to 20; a 40-second reading then represents the same two-second period as 20 seconds for 10 swings. Changing the count recalculates the period without changing your entered times. **Load example** scales its times to match the selected count. The example fit gives a slope of 4 s²/m and **g ≈ 9.8696 m/s²**.
 
 Now change the middle time from 20 to 21 seconds. The line still looks convincing, with R² ≈ 0.997. Switch to **Residuals**. Tap the middle point or choose **Inspect points** and press the right arrow once. Its squared period is about 0.268 s² above the fitted line. Both other points fall below it. In a lab, this would be a reason to repeat the timing and check your notes before drawing conclusions.
 
@@ -34,7 +34,7 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 
 | Experiment | Enter | Plot | Result |
 | --- | --- | --- | --- |
-| Simple pendulum | cm, seconds for 10 swings | T² vs L | g = 4π² / slope |
+| Simple pendulum | cm, total time in seconds and number of swings | T² vs L | g = 4π² / slope |
 | Ohm’s law | mA, V | V vs I | R in Ω |
 | Spring extension | extension in cm, load in g | F vs extension | k in N/m |
 | RC discharge | s, positive V | ln(V / 1 V) vs t | τ = −1 / slope |
@@ -59,7 +59,7 @@ Each time the dialog opens, the option starts off. In the default mode, `1,2` is
 
 **Keyboard** · From **Paste data**, press Tab to reveal **Skip table**, then Enter to jump to the reading actions. If Tab skips buttons on a Mac, try Option+Tab. From **Inspect points**, press Enter and use the arrow keys to compare readings, including points that overlap. Escape closes the details.
 
-**Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
+**Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, the pendulum oscillation count when applicable, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
 
 For closely spaced timestamps or other large starting values, an axis can show differences. A tick of 2 on an axis labelled **x − 1700000000** means x = 1700000002. Point details and the fit still use the original coordinates.
 

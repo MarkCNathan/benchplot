@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {parse, readings, fit, derive, transforms} = require('../core.js');
+const {parse, readings, examples, fit, derive, transforms} = require('../core.js');
 const presets = require('../experiments.js');
 const preset = id => presets.find(p => p.id === id);
 const linear = preset('linear');
@@ -14,6 +14,21 @@ function compute(id, rows, force = false) {
 
 test('pendulum converts cm and ten swings before squaring', () => {
   near(compute('pendulum', [[25,10],[100,20],[225,30]]).value, Math.PI**2);
+});
+test('pendulum period uses the entered whole number of swings', () => {
+  const p = preset('pendulum');
+  const ten = readings(p, [[25,10],[100,20],[225,30]], {cycleCount:10});
+  const twenty = readings(p, [[25,20],[100,40],[225,60]], {cycleCount:20});
+  assert.deepEqual(twenty.map(point => point.y), ten.map(point => point.y));
+  near(derive(p,fit(twenty)).value, Math.PI**2);
+  near(derive(p,fit(readings(p, [[25,10],[100,20],[225,30]]))).value, Math.PI**2);
+  assert.deepEqual(readings(p, examples(p,20), {cycleCount:20}).map(({x,y}) => ({x,y})),
+    readings(p, examples(p,10), {cycleCount:10}).map(({x,y}) => ({x,y})));
+  assert.deepEqual(examples(p,20).map(row => row[1]), ['18.1','21.92','25.64','28.24','31.22','33.46','36.1','38.04']);
+  for (const cycleCount of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1]) {
+    assert.throws(() => readings(p, [[25,10],[100,20]], {cycleCount}), /positive whole number/);
+    assert.throws(() => examples(p, cycleCount), /positive whole number/);
+  }
 });
 test('resistance is volts per ampere, including an offset', () => {
   near(compute('ohm', [[0,0.2],[10,1.2],[20,2.2]]).value, 100);

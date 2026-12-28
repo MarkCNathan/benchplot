@@ -31,6 +31,11 @@
         <h2>Readings</h2><button id="paste" class="link">Paste data</button>
         <button id="skipRows">Skip table</button>
       </div>
+      <div id="cycleControl" class="cycle-control" hidden>
+        <label for="cycleCount">Oscillations timed</label>
+        <input id="cycleCount" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="cycleHelp">
+        <span id="cycleHelp">Enter total time for 10 complete oscillations.</span>
+      </div>
       <table id="printRows"></table>
       <div class="tablebox">
         <table><thead><tr><th scope="col">#</th><th scope="col" id="c0"></th><th scope="col" id="c1"></th><th scope="col"><span class="visually-hidden">Remove row</span></th></tr></thead><tbody id="rows"></tbody></table>
@@ -100,7 +105,7 @@
   <p><b>Residuals</b> show measured y minus fitted y. A curve can signal that the straight-line model misses a pattern. Tap a point or choose <b>Inspect points</b>. Use the arrow keys to move between readings in table order, even where points overlap. Home and End jump to the first and last readings. Escape closes the details.</p>
   <p><b>R²</b> compares prediction error to variation about the mean. It is undefined for a constant y. A line forced through zero can give a negative R² if it predicts worse than the mean. Some software uses a zero baseline for this fit, which can give a different R² for the same line.</p>
   <p><b>±</b> is one fit standard error propagated from the slope. It assumes exact x and independent, equally variable errors in plotted y. It excludes calibration and other systematic errors. Two points with a free intercept leave no error estimate.</p>
-  <p>CSV contains raw and transformed data, fitted values and residuals. To reuse the data here, paste its two raw reading columns without headings.</p>
+  <p>CSV contains raw and transformed data, fitted values and residuals. For a pendulum, it also records how many oscillations were timed. To reuse the data here, paste its two raw reading columns without headings.</p>
   <div class="actions"><button data-close class="primary">Got it</button></div>
 </dialog>
 <dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="discardWarning">
