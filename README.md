@@ -28,7 +28,7 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 
 ## Same spring, different answer?
 
-[Move the ruler in the two-minute spring lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/spring). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. The v0.3.0 notebook can fit the copied readings. The interactive spring activity is a separate file.
+[Move the ruler in the two-minute spring lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/spring). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
 
 ## Experiments
 
