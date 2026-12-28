@@ -4,9 +4,9 @@ const experiments = [
   {
     id: 'pendulum', name: 'Simple pendulum', quantity: 'Gravity', symbol: 'g', unit: 'm/s²',
     columns: ['Length (cm)', '10 swings (s)'], axes: ['Length (m)', 'Period² (s²)'],
-    transform: ['cmToM', 'tenPeriodsSquared'], positive: [true, true],
+    transform: ['cmToM', 'periodSquared'], positive: [true, true],
     factor: 4 * Math.PI ** 2, inverse: true, formula: 'g = 4π² / slope',
-    note: 'Measure from the pivot to the centre of the bob. Time 10 complete oscillations at a small angle. The plot uses T = time / 10.',
+    note: 'Measure from the pivot to the centre of the bob. Time the chosen number of complete oscillations at a small angle. The plot uses T = total time / oscillations.',
     // Tenths of a second from the timing lesson. Only simulated values are accepted.
     timingExample(tenths) {
       if (!Number.isInteger(tenths) || tenths < 180 || tenths > 220) return null;

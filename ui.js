@@ -4,14 +4,48 @@ const chart = $('chart');
 const drafts = new Map();
 let preset, draft, model, marks = [], highlight = -1, pending;
 const fmt = (v, digits = 5) => v == null ? '—' : String(Number(v.toPrecision(digits)));
-const examples = () => preset.example.map(pair => pair.map(String));
+const examples = (cycles = 10) => Benchplot.examples(preset, cycles);
+const readingColumns = () => preset.columns.map((name, j) =>
+  preset.id === 'pendulum' && j === 1 ? $('c1').textContent : name);
+const validCycleCount = value => {
+  const count = Number(value);
+  return String(value).trim() !== '' && Number.isSafeInteger(count) && count > 0 ? count : null;
+};
+function updateCycleControl() {
+  const enabled = preset.id === 'pendulum';
+  $('cycleControl').hidden = !enabled;
+  if (!enabled) return;
+  const count = validCycleCount(draft.cycleCount);
+  $('c1').textContent = count ? count + ' swings (s)' : 'Total time (s)';
+  $('cycleHelp').textContent = count
+    ? 'Enter total time for ' + count + ' complete oscillations.'
+    : 'Enter a positive whole number of oscillations.';
+  $('rows').querySelectorAll('input').forEach((input, i) => {
+    input.setAttribute('aria-label', 'Row ' + (Math.floor(i / 2) + 1) + ', ' + readingColumns()[i % 2]);
+  });
+}
+function exampleRows() {
+  if (preset.id !== 'pendulum') return examples();
+  const count = validCycleCount(draft.cycleCount);
+  if (!count) {
+    draft.cycleCount = '10';
+    $('cycleCount').value = '10';
+    updateCycleControl();
+  }
+  const cycles = validCycleCount(draft.cycleCount);
+  return examples(cycles);
+}
+function readingOptions() {
+  return preset.id === 'pendulum' ? {cycleCount: Number(draft.cycleCount)} : undefined;
+}
 
 function selectExperiment() {
   preset = experiments.find(e => e.id === $('experiment').value);
   if (!drafts.has(preset.id)) {
-    drafts.set(preset.id, {rows: examples(), source:'example', origin:false});
+    drafts.set(preset.id, {rows: examples(), source:'example', origin:false, cycleCount:'10'});
   }
   draft = drafts.get(preset.id);
+  if (draft.cycleCount == null) draft.cycleCount = '10';
   $('name').textContent = preset.name;
   $('origin').checked = draft.origin;
   $('origin').disabled = preset.id === 'rc';
@@ -19,6 +53,8 @@ function selectExperiment() {
   $('quantity').textContent = preset.quantity + ' · ' + preset.symbol;
   $('formula').textContent = preset.formula;
   preset.columns.forEach((name, j) => $('c' + j).textContent = name);
+  $('cycleCount').value = draft.cycleCount;
+  updateCycleControl();
   showRows();
   document.querySelector('.tablebox').scrollTop = 0;
 }
@@ -35,7 +71,7 @@ function showRows() {
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.value = v;
-      input.setAttribute('aria-label', 'Row ' + (i+1) + ', ' + preset.columns[j]);
+      input.setAttribute('aria-label', 'Row ' + (i+1) + ', ' + readingColumns()[j]);
       input.oninput = () => {
         pair[j] = input.value;
         changed();
@@ -91,7 +127,7 @@ function replaceRows(rows, source) {
   document.querySelector('.tablebox').scrollTop = 0;
 }
 function requestReplace(sample) {
-  pending = () => replaceRows(sample ? examples() : [['',''],['',''],['','']], sample ? 'example' : 'user');
+  pending = () => replaceRows(sample ? exampleRows() : [['',''],['',''],['','']], sample ? 'example' : 'user');
   if (!['example','lesson'].includes(draft.source) && draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
   else pending();
 }
@@ -100,7 +136,7 @@ function clearImportError() {
   $('importerror').textContent = '';
 }
 function openPaste(text = '') {
-  $('format').textContent = preset.columns.join('  →  ');
+  $('format').textContent = readingColumns().join('  →  ');
   $('bulk').value = text;
   $('decimalComma').checked = false;
   clearImportError();
@@ -127,7 +163,7 @@ function calculate() {
   $('message').textContent = '';
   $('source').textContent = sourceLabel() + (draft.source === 'example' ? ' · Clear to start fresh' : '');
   try {
-    const points = Benchplot.readings(preset,draft.rows);
+    const points = Benchplot.readings(preset,draft.rows,readingOptions());
     const fit = Benchplot.fit(points,draft.origin);
     const result = Benchplot.derive(preset,fit);
     const offsetX = axisOrigin(points.map(p => p.x));
@@ -274,8 +310,9 @@ function download(blob, ext) {
 }
 $('csv').onclick = () => {
   const {points,fit} = model;
-  const rows = [['Row', ...preset.columns,'x · '+preset.axes[0],'y · '+preset.axes[1],'Fitted y','Residual','Data source','Fit']];
-  points.forEach((p,i) => rows.push([p.row,...p.raw,p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
+  const extra = preset.id === 'pendulum' ? ['Oscillations timed'] : [];
+  const rows = [['Row', ...readingColumns(),...extra,'x · '+preset.axes[0],'y · '+preset.axes[1],'Fitted y','Residual','Data source','Fit']];
+  points.forEach((p,i) => rows.push([p.row,...p.raw,...(preset.id === 'pendulum' ? [Number(draft.cycleCount)] : []),p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
   const csv = rows.map(r => r.map(v => typeof v === 'number' ? String(v) : '"' + v.replaceAll('"','""') + '"').join(',')).join('\r\n');
   download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),'csv');
 };
@@ -287,6 +324,11 @@ $('png').onclick = () => {
   out.toBlob(b => download(b, 'png'));
 };
 $('experiment').onchange = selectExperiment;
+$('cycleCount').oninput = e => {
+  draft.cycleCount = e.target.value;
+  updateCycleControl();
+  calculate();
+};
 $('origin').onchange = e => {draft.origin = e.target.checked; calculate();};
 $('report').onclick = () => window.print();
 $('guide').onclick = () => $('help').showModal();
@@ -306,7 +348,7 @@ $('pasteform').onsubmit = e => {
   e.preventDefault();
   try {
     const rows = Benchplot.parse($('bulk').value, $('decimalComma').checked);
-    Benchplot.readings(preset, rows);
+    Benchplot.readings(preset, rows, readingOptions());
     replaceRows(rows,'user');
     $('importer').close();
     // A paste into a cell removes that cell when the new table is rendered.
@@ -336,7 +378,7 @@ if (handoff) {
   const rows = pendulum?.timingExample?.(Number(handoff[1]));
   if (rows) {
     $('experiment').value = pendulum.id;
-    drafts.set(pendulum.id, {rows:rows.map(pair => pair.map(String)), source:'lesson', origin:false, residual:true, selectedRow:2});
+    drafts.set(pendulum.id, {rows:rows.map(pair => pair.map(String)), source:'lesson', origin:false, residual:true, selectedRow:2, cycleCount:'10'});
   }
 }
 selectExperiment();
@@ -353,12 +395,13 @@ window.onbeforeprint = () => {
   const {points, fit} = model;
   const caption = table.createCaption();
   caption.textContent = 'Fitted values and residuals refer to ' + preset.axes[1] + '. Results are rounded for display.';
+  if (preset.id === 'pendulum') caption.textContent += ' Period = total time / ' + draft.cycleCount + ' oscillations.';
   if (fit.nearRoundoff && !draft.residual) caption.textContent += ' Tiny residuals may reflect numerical rounding.';
   const head = table.createTHead().insertRow();
   // The raw column is already the plotted value for an identity transform.
   const axes = ['x','y'].filter((_,i) => preset.transform[i] !== 'identity');
   const labels = axes.map(axis => axis + ' · ' + preset.axes[axis === 'x' ? 0 : 1]);
-  for (const label of ['Row', ...preset.columns, ...labels, 'Fitted y', 'Residual']) {
+  for (const label of ['Row', ...readingColumns(), ...labels, 'Fitted y', 'Residual']) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = label;

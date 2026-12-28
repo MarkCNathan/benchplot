@@ -27,10 +27,10 @@ For a manual browser check, copy only `Benchplot.html` into an empty folder, ren
 
 With enough readings to scroll, start at **Add row** and press Shift+Tab repeatedly. Check that you can see the focused cell or Remove button below the column headings. From **Paste data**, Tab to **Skip table** and press Enter. The next Tab should reach the first available action below the table. Try an invalid paste and check that the error identifies the line and focus returns to the pasted data.
 
-The optional automated version uses a local Chrome installation and the development tool `playwright-core`. The app and the regular test suite do not need it. In a clean checkout with npm, run these commands from the repository root.
+The browser checks run in GitHub Actions with a pinned `playwright-core` version and the runner's Chrome installation. They can also run locally. The app itself has no runtime dependencies. In a clean checkout with npm and Chrome, run these commands from the repository root.
 
 ```sh
-npm install --no-save --package-lock=false --ignore-scripts playwright-core
+npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1
 node bundle.mjs
 node checks/browser.cjs
 node checks/spring.cjs

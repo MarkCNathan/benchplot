@@ -4,7 +4,7 @@ const Benchplot = (() => {
     identity: x => x,
     cmToM: x => x / 100,
     milliToBase: x => x / 1000,
-    tenPeriodsSquared: t => (t / 10) ** 2,
+    periodSquared: (t, cycles = 10) => (t / cycles) ** 2,
     gramsToNewtons: m => m / 1000 * 9.81,
     naturalLog: Math.log
   };
@@ -41,7 +41,11 @@ const Benchplot = (() => {
     });
   }
 
-  function readings(preset, rows) {
+  function readings(preset, rows, options = {}) {
+    const cycleCount = options.cycleCount ?? 10;
+    if (preset.id === 'pendulum' && (!Number.isSafeInteger(cycleCount) || cycleCount < 1)) {
+      throw Error('Enter a positive whole number of oscillations.');
+    }
     if (rows.length > limit) throw Error('Use at most 500 rows.');
     const points = [];
     rows.forEach((row, i) => {
@@ -49,11 +53,15 @@ const Benchplot = (() => {
       if (cells.every(v => !v)) return;
       if (cells.length !== 2) throw Error('Row ' + (i + 1) + ' needs two readings.');
       const xy = cells.map((v, j) => {
-        const label = 'Row ' + (i + 1) + ' · ' + preset.columns[j];
+        const column = preset.id === 'pendulum' && j === 1
+          ? cycleCount + ' swings (s)' : preset.columns[j];
+        const label = 'Row ' + (i + 1) + ' · ' + column;
         if (!number.test(v) || !Number.isFinite(+v) || (+v === 0 && /[1-9]/.test(v.split(/[eE]/)[0]))) throw Error(label + ' needs a number.');
         if (preset.positive[j] && +v <= 0) throw Error(label + ' must be positive.');
         const transform = preset.transform[j];
-        const z = transforms[transform](+v);
+        const z = transform === 'periodSquared'
+          ? transforms[transform](+v, cycleCount)
+          : transforms[transform](+v);
         // A log of one is exactly zero. Don't accept a conversion that underflowed to zero.
         const underflow = z === 0 && +v !== 0 && transform !== 'naturalLog';
         if (underflow || !Number.isFinite(z) || Math.abs(z) > 1e30 || (z !== 0 && Math.abs(z) < 1e-30)) {
@@ -64,6 +72,16 @@ const Benchplot = (() => {
       points.push({row: i + 1, raw: cells.map(Number), x: xy[0], y: xy[1]});
     });
     return points;
+  }
+
+  function examples(preset, cycleCount = 10) {
+    if (preset.id === 'pendulum' && (!Number.isSafeInteger(cycleCount) || cycleCount < 1)) {
+      throw Error('Enter a positive whole number of oscillations.');
+    }
+    return preset.example.map(([x, y]) => {
+      const time = preset.id === 'pendulum' ? Number((y * cycleCount / 10).toPrecision(12)) : y;
+      return [String(x), String(time)];
+    });
   }
 
   function fit(points, origin = false) {
@@ -111,6 +129,6 @@ const Benchplot = (() => {
     const error = se === null ? null : Math.abs(preset.inverse ? value / slope : preset.factor) * se;
     return {value, error};
   }
-  return {parse, readings, fit, derive, limit, transforms};
+  return {parse, readings, examples, fit, derive, limit, transforms};
 })();
 if (typeof module !== 'undefined') module.exports = Benchplot;
