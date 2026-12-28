@@ -14,3 +14,6 @@ jobs:
           node-version: 22
       - run: node --test
       - run: node --check ui.js && node --check chart.js && node bundle.mjs
+      - run: npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1
+      - run: node checks/browser.cjs Benchplot.html
+      - run: node checks/spring.cjs
