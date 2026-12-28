@@ -1,6 +1,6 @@
 # Would you trust this stopwatch?
 
-[Student worksheet (PDF)](timing-student.pdf) · [Teacher key (PDF)](timing-teacher.pdf) · [Interactive lab](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing)
+[Student worksheet (PDF)](timing-student.pdf) · [Teacher key (PDF)](timing-teacher.pdf) · [Interactive lab](https://markcnathan.github.io/benchplot/labs/timing.html)
 
 This 15-minute activity uses simulated pendulum readings. A pencil and a calculator are enough. To use the lab offline, open [Benchplot.html](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html) in a desktop browser and select **Try the timing lab**. Save the file before going offline.
 
