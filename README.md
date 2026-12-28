@@ -28,6 +28,8 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 
 ## Same spring, different answer?
 
+[Compare two voltmeters](https://markcnathan.github.io/benchplot/#rc=ideal). Open the [offset meter](https://markcnathan.github.io/benchplot/#rc=offset) in a second tab. Both meters observe the same capacitor. Why does one suggest a longer discharge time? [Check the readings and explanation](docs/examples/rc-discharge-offset.md).
+
 [Move the ruler in the two-minute spring lab](https://markcnathan.github.io/benchplot/labs/spring.html). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
 
 ## Experiments
@@ -72,7 +74,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
 - **Physics, no coding** · Try the [timing worksheet](docs/classroom/README.md) or check the [spring hanger calculation](docs/examples/spring-hanger-offset.md). Tell us which step was hard to reproduce and what you calculated.
-- **JavaScript** · [Support different numbers of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1). Timing 20 swings in 40 seconds should give the same period as timing 10 in 20 seconds.
+- **JavaScript** · [Keep measurement names and units on custom plots and exports](https://github.com/MarkCNathan/benchplot/issues/21). A reader should be able to tell centimetres from metres on a downloaded graph.
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
