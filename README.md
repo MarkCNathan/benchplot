@@ -73,7 +73,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
-- **Physics, no coding** · Try the [timing worksheet](docs/classroom/README.md) or check the [spring hanger calculation](docs/examples/spring-hanger-offset.md). Tell us which step was hard to reproduce and what you calculated.
+- **Physics, no coding** · [Show how a warming resistor can hide behind a nearly straight line](https://github.com/MarkCNathan/benchplot/issues/22). Start by sharing simulated current and voltage pairs in the issue. You can write the example in your browser.
 - **JavaScript** · [Keep measurement names and units on custom plots and exports](https://github.com/MarkCNathan/benchplot/issues/21). A reader should be able to tell centimetres from metres on a downloaded graph.
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
