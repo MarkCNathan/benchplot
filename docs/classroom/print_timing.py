@@ -20,7 +20,7 @@ from reportlab.pdfgen.canvas import Canvas
 for name, file in (("Book", "Vera.ttf"), ("Bold", "VeraBd.ttf")):
     pdfmetrics.registerFont(TTFont(name, file))
 
-LAB = "https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/labs/timing"
+LAB = "https://markcnathan.github.io/benchplot/labs/timing.html"
 SOURCE = "https://github.com/MarkCNathan/benchplot"
 INK, TEAL, DIM = "#172E2A", "#006654", "#445D58"
 RULE, PALE, WARM = "#A5BAB3", "#E6F2EE", "#9F3D1F"
