@@ -36,7 +36,22 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 | RC discharge | s, positive V | ln(V / 1 V) vs t | τ = −1 / slope |
 | Custom linear fit | x, y | y vs x | slope in y units per x unit |
 
-Use two numeric columns with decimal points, no header, up to 500 rows. Tabs, spaces, commas and semicolons work as separators. For spreadsheet data with decimal commas, enable **Decimal commas (tab-separated cells)** in the paste dialog. Use tabs between exactly two values per row, without thousands separators or mixed decimal conventions; imported readings and CSV exports use decimal points. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
+Use two numeric columns without headings, up to 500 rows. The default accepts decimal points and separates columns at tabs, spaces, commas or semicolons. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
+
+### Copying from a spreadsheet with decimal commas
+
+Choose **Custom linear fit** and open **Paste data**. Check **Decimal commas (tab-separated cells)**. Copy both rows of this simulated example, keeping the tab between cells.
+
+```text
+1,5	2,75
+3,5	7,25
+```
+
+Select **Use readings**. The slope should be **2.25** and the intercept **−0.625**. The table and CSV use decimal points. If a row fails, correct it in the dialog. Your previous table stays intact.
+
+Each time the dialog opens, the option starts off. In the default mode, `1,2` is two columns. In decimal-comma mode, `1,234` is one number equal to 1.234. Turn off thousands grouping in your spreadsheet before copying.
+
+### Keyboard and exports
 
 **Keyboard** · From **Paste data**, press Tab to reveal **Skip table**, then Enter to jump to the reading actions. If Tab skips buttons on a Mac, try Option+Tab. From **Inspect points**, press Enter and use the arrow keys to compare readings, including points that overlap. Escape closes the details.
 
@@ -52,8 +67,8 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
-- **Physics, no coding** · Try the [timing worksheet](docs/classroom/README.md) or check the [spring hanger calculation](https://github.com/MarkCNathan/benchplot/pull/15). Tell us which step was hard to reproduce and what you calculated.
-- **JavaScript** · [Support different numbers of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1) or [import decimal commas from spreadsheets](https://github.com/MarkCNathan/benchplot/issues/13).
+- **Physics, no coding** · Try the [timing worksheet](docs/classroom/README.md) or check the [spring hanger calculation](docs/examples/spring-hanger-offset.md). Tell us which step was hard to reproduce and what you calculated.
+- **JavaScript** · [Support different numbers of pendulum swings](https://github.com/MarkCNathan/benchplot/issues/1). Timing 20 swings in 40 seconds should give the same period as timing 10 in 20 seconds.
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
