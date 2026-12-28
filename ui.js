@@ -102,6 +102,7 @@ function clearImportError() {
 function openPaste(text = '') {
   $('format').textContent = preset.columns.join('  →  ');
   $('bulk').value = text;
+  $('decimalComma').checked = false;
   clearImportError();
   $('importer').showModal();
   $('bulk').focus();
@@ -300,10 +301,11 @@ $('sample').onclick = () => requestReplace(true);
 $('replace').onclick = () => { $('confirm').close(); pending(); };
 $('paste').onclick = () => openPaste();
 $('bulk').oninput = clearImportError;
+$('decimalComma').onchange = clearImportError;
 $('pasteform').onsubmit = e => {
   e.preventDefault();
   try {
-    const rows = Benchplot.parse($('bulk').value);
+    const rows = Benchplot.parse($('bulk').value, $('decimalComma').checked);
     Benchplot.readings(preset, rows);
     replaceRows(rows,'user');
     $('importer').close();
