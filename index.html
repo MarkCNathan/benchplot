@@ -27,12 +27,15 @@
   </section>
   <div class="workspace">
     <section class="card left">
-      <div class="head"><h2>Readings</h2><button id="paste" class="link">Paste data</button></div>
+      <div class="head">
+        <h2>Readings</h2><button id="paste" class="link">Paste data</button>
+        <button id="skipRows">Skip table</button>
+      </div>
       <table id="printRows"></table>
       <div class="tablebox">
-        <table><thead><tr><th scope="col">#</th><th id="c0"></th><th id="c1"></th><th aria-label="Remove row"></th></tr></thead><tbody id="rows"></tbody></table>
+        <table><thead><tr><th scope="col">#</th><th scope="col" id="c0"></th><th scope="col" id="c1"></th><th scope="col"><span class="visually-hidden">Remove row</span></th></tr></thead><tbody id="rows"></tbody></table>
       </div>
-      <div class="rowactions"><button id="add" class="link">+ Add row</button><button id="empty">Clear</button><button id="sample">Load example</button></div>
+      <div class="rowactions" id="readingActions" role="group" aria-label="Reading actions" tabindex="-1"><button id="add" class="link">+ Add row</button><button id="empty">Clear</button><button id="sample">Load example</button></div>
       <p id="source"></p>
       <p id="message" role="alert"></p>
     </section>
@@ -48,12 +51,12 @@
       <section id="inspector" aria-label="Point details" hidden>
         <div class="chooser">
           <label for="point" id="rowlabel">Row</label>
-          <button id="previous" aria-label="Previous reading">Prev</button>
-          <input type="range" id="point" aria-label="Reading to inspect" min="1" step="1">
+          <button id="previous" aria-label="Previous reading">Previous</button>
+          <input type="range" id="point" aria-label="Reading to inspect" aria-describedby="rowlabel pointValues" min="1" step="1">
           <button id="next" aria-label="Next reading">Next</button>
           <button id="dismiss" aria-label="Close point details">×</button>
         </div>
-        <dl>
+        <dl id="pointValues">
           <div><dt id="xlabel"></dt><dd id="xvalue"></dd></div>
           <div><dt id="ylabel"></dt><dd id="yvalue"></dd></div>
           <div><dt id="fittedlabel"></dt><dd id="fittedvalue"></dd></div>
@@ -80,17 +83,17 @@
     </span>
   </div>
 </main>
-<dialog id="importer">
+<dialog id="importer" aria-labelledby="pasteTitle">
   <form id="pasteform">
-    <h2>Paste two columns</h2>
-    <p id="format"></p><p>Use a tab, comma, space or semicolon between numbers. Omit headers. Import replaces this experiment’s readings.</p>
-    <textarea id="bulk" rows="8" required spellcheck="false" aria-label="Two columns of readings"></textarea>
+    <h2 id="pasteTitle">Paste two columns</h2>
+    <p id="format"></p><p id="pasteHelp">Use a tab, comma, space or semicolon between numbers. Omit headers. Import replaces this experiment’s readings.</p>
+    <textarea id="bulk" rows="8" required spellcheck="false" aria-label="Two columns of readings" aria-describedby="format pasteHelp importerror"></textarea>
     <p id="importerror" role="alert"></p>
     <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Use readings</button></div>
   </form>
 </dialog>
-<dialog id="help">
-  <h2>From readings to results</h2>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>From readings to results</h2>
   <p>Pick an experiment using the title. Replace the illustrative data with your own readings. Enter the units shown above each column. Switching experiments keeps each set until you reload.</p>
   <p><b>Linear fit</b> minimises the sum of squared vertical errors. Only force a zero intercept when the physics and instrument calibration justify it. RC discharge has a free intercept.</p>
   <p><b>Residuals</b> show measured y minus fitted y. A curve can signal that the straight-line model misses a pattern. Tap a point or choose <b>Inspect points</b>. Use the arrow keys to move between readings in table order, even where points overlap. Home and End jump to the first and last readings. Escape closes the details.</p>
@@ -99,8 +102,8 @@
   <p>CSV contains raw and transformed data, fitted values and residuals. To reuse the data here, paste its two raw reading columns without headings.</p>
   <div class="actions"><button data-close class="primary">Got it</button></div>
 </dialog>
-<dialog id="confirm">
-  <h2>Replace current readings?</h2><p>This will discard your edits for this experiment.</p>
+<dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="discardWarning">
+  <h2 id="confirmTitle">Replace current readings?</h2><p id="discardWarning">This will discard your edits for this experiment.</p>
   <div class="actions"><button data-close>Cancel</button><button class="primary" id="replace">Replace</button></div>
 </dialog>
 <script src="experiments.js"></script>

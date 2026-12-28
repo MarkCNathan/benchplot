@@ -25,6 +25,8 @@ Run `node --test` with Node.js 20 or later. The suite also rebuilds both standal
 
 For a manual browser check, copy only `Benchplot.html` into an empty folder, rename it and disconnect from the network. Change a reading, open **Try the timing lab**, select **1 s late** and choose **Open Benchplot**. The new tab should show row 2 with a residual near +0.268 s². The original tab should retain your edit. With **Inspect points** open, check the arrow keys, Home, End and Escape. Try two identical rows and compare the selected reading with its exported CSV row.
 
+With enough readings to scroll, start at **Add row** and press Shift+Tab repeatedly. Check that you can see the focused cell or Remove button below the column headings. From **Paste data**, Tab to **Skip table** and press Enter. The next Tab should reach the first available action below the table. Try an invalid paste and check that the error identifies the line and focus returns to the pasted data.
+
 The optional automated version uses a local Chrome installation and the development tool `playwright-core`. The app and the regular test suite do not need it. In a clean checkout with npm, run these commands from the repository root.
 
 ```sh

@@ -1,0 +1,37 @@
+WOULD YOU TRUST THIS STOPWATCH?
+Benchplot classroom activity for secondary or introductory physics
+
+Purpose
+Students predict a period from pendulum length, calculate signed residuals and defend a decision to repeat a measurement. All the readings are simulated. A high R² alone cannot diagnose a timing error.
+
+Before class
+Extract the complete folder. Open Start.html in a desktop browser. It links to Benchplot.html in the same folder, so keep their names unchanged. Print Student.pdf for paper work. Share the separate student ZIP with learners. The Teacher folder in this kit contains the answer key. The exercise gives arithmetic feedback and is intended for practice.
+
+15-minute plan
+0–3 min    Ask for the 100 cm prediction from the other two lengths. Collect a reason before showing the fit.
+3–8 min    Have pairs calculate T² and the three residuals. Ask which point lies above the fitted line.
+8–12 min   Compare proposed repeat measurements. Ask what the sign tells us and what it cannot establish.
+12–15 min  In the timing lab compare 1 s early, On time and 1 s late. Ask why neither end time changes but both end residuals do.
+
+If screens are unavailable, the entire task works with Student.pdf and a calculator. For an accessible text answer, read on. Answer-key.pdf includes the residual plot. Students can print their own responses from Start.html. The page does not submit answers to a server. A browser's print settings can add headers and footers. Turn those off before sharing a printout if they include a local file path.
+
+Key
+The first and last points imply T²/L = 4 s²/m. At 1 m this gives T = 2 s and 20 s for ten swings. The middle time was simulated one second late. An ideal point-like pendulum with small oscillations and g = π² m/s² gives these convenient numbers.
+
+Length (m)    Measured T² (s²)    Fitted T² (s²)    Residual (s²)
+0.25          1.00                1.1673            -0.167
+1.00          4.41                4.1422            +0.268
+2.25          9.00                9.1004            -0.100
+
+The free fit has slope 3.96653 s²/m, intercept 0.17571 s² and R² of 0.99659. The estimate of g is 9.9529 m/s². The app calculates using higher precision than the printed table.
+
+The 100 cm point is the furthest from the line in the vertical direction. It deserves another measurement. Check the pivot-to-centre length, swing count and release angle. Keep the original reading. A different cause could produce the same pattern in a real lab.
+
+At 19, 20 and 21 s the squared periods are 3.61, 4.00 and 4.41 s². The changes relative to 20 s are -0.39 and +0.41 s². The 21 s residual is 4.4100 minus 4.1422, about +0.268 s², because the new best-fit line has shifted.
+
+A useful follow-up
+Ask a learner to distinguish a change relative to the on-time result from a residual relative to the new fit. Listen for which value is subtracted in each case.
+
+If an instruction is unclear, an anonymous report can include the step, units, expected result and observed result. Please leave out names, contact details, private lab records, class lists and student photos. Public project page at https://github.com/MarkCNathan/benchplot
+
+This pack includes the Benchplot notebook and an offline practice sheet. Built with OpenAI Codex. See LICENSE.txt for the MIT licence. No classroom trial is claimed.

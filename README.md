@@ -24,7 +24,7 @@ Now change the middle time from 20 to 21 seconds. The line still looks convincin
 
 [Open these exact readings](https://benchplot-lab-7gn.ruddychutney512.chatgpt.site/#timing=210) · [Check a fit by hand with NIST reference data](docs/verification.md)
 
-For a 15-minute class, start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md) works without printing.
+For a 15-minute class, try the [offline practice kits](docs/classroom/README.md) or start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md#student-activity) works without printing.
 
 ## Experiments
 
@@ -37,6 +37,8 @@ For a 15-minute class, start on paper with the [student worksheet](docs/classroo
 | Custom linear fit | x, y | y vs x | slope in y units per x unit |
 
 Use two numeric columns with decimal points, no header, up to 500 rows. Tabs, spaces, commas and semicolons work as separators. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
+
+**Keyboard** · From **Paste data**, press Tab to reveal **Skip table**, then Enter to jump to the reading actions. If Tab skips buttons on a Mac, try Option+Tab. From **Inspect points**, press Enter and use the arrow keys to compare readings, including points that overlap. Escape closes the details.
 
 **Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
 

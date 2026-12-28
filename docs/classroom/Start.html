@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Would you trust this stopwatch? · Benchplot</title>
+<style>
+*{box-sizing:border-box}html{color:#193430;background:#f4f5f0;font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body,h1,h2,p{margin:0}a{color:#006654;font-weight:650;text-underline-offset:.21em}
+header{background:white;border-bottom:1px solid #d2ddd6}
+nav,main,footer{width:min(860px,92%);margin:auto}
+nav,footer,.actions,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+nav{min-height:70px;font-size:15px;padding:12px 0}.brand{font-size:20px;letter-spacing:-.7px;margin-right:auto;gap:9px}
+.logo{display:flex;gap:3px;align-items:end;background:#006654;padding:7px 8px 6px;border-radius:8px;height:31px;transform:skew(-3deg)}
+.logo i{background:white;width:3px;height:8px}.logo i+i{height:13px}.logo i+i+i{height:18px}
+main{padding:44px 0 18px}.kicker,.num{font:700 13px/1.35 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#006654}
+h1{font:normal clamp(33px,5vw,48px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:10px 0 14px}
+.intro{max-width:690px;color:#3b5752;font-size:18px}
+section{background:#fff;border:1px solid #d7e0da;border-radius:16px;padding:clamp(16px,3vw,28px);margin:23px 0}
+h2{font-size:21px;letter-spacing:-.5px;line-height:1.25;display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+p+p{margin-top:10px}
+small,.hint,footer{font-size:14px;color:#45655c}
+table{border-collapse:collapse;width:100%;margin:19px 0;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{text-align:center;border-bottom:1px solid #dbe3e0;padding:8px 4px;overflow-wrap:anywhere}
+thead th{vertical-align:bottom;background:#e6f2ed;font-size:14px;color:#294a40}
+tbody th{font-weight:600}
+input,button,textarea{font:inherit;border-radius:8px}
+input,textarea{border:1px solid #8ca39a;background:#fff;color:#172f29;padding:7px 9px;min-height:44px}
+input{width:118px;max-width:100%;text-align:center;font-variant-numeric:tabular-nums}
+textarea{display:block;resize:vertical;width:100%;margin:10px 0}
+button,.go{border:1px solid #006654;background:#006654;color:white;padding:10px 15px;min-height:44px;font-size:15px;font-weight:650;cursor:pointer;text-decoration:none;border-radius:9px}
+button:hover,.go:hover{background:#054f42}button.plain{background:white;color:#006654}
+:focus-visible{outline:3px solid #3771b6;outline-offset:3px}
+label{font-weight:600}.actions{margin-top:14px}
+.feedback:not(:empty){background:#fef1e5;color:#823614;border-left:4px solid #b64d1f;padding:10px 13px;margin-top:15px;font-size:16px}
+.feedback.ok:not(:empty){color:#06534a;background:#e4f6ec;border-color:#06705e}
+input[aria-invalid=true]{border-color:#a23818;background:#fff3ec}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}.compare label{font-size:15px}.compare input{display:block;margin-top:6px}
+footer{justify-content:space-between;align-items:baseline;padding:16px 0 42px;border-top:1px solid #d2ddd6}
+@media(max-width:530px){nav{gap:10px}.brand{width:100%}main{padding-top:28px}html{font-size:16px}table{font-size:14px}thead th{font-size:12px}th,td{padding:7px 2px}td input{width:100%;font-size:16px;padding:6px 1px}th:last-child{width:25%}th:first-child{width:16%}.compare{grid-template-columns:1fr 1fr}h2{font-size:19px}}
+@media screen and (max-width:420px){
+table{width:calc(100% + 24px);margin-left:-12px}thead th{font-size:11px}thead th:first-child{width:17%}thead th:nth-child(2){width:16%}thead th:nth-child(3){width:17%}thead th:nth-child(4){width:22%}thead th:last-child{width:28%}
+tbody td:nth-child(4){white-space:nowrap;font-size:13px}td input{border-radius:5px}
+}
+#written{display:none}
+@media print{
+@page{margin:12mm}
+html{background:white;font-size:10.5pt;line-height:1.32}
+nav a,.actions,button,footer,.hint,.feedback:empty,#why{display:none}
+nav,main{padding:7px 0;min-height:auto;width:100%}
+h1{font-size:21pt;margin:5px 0 8px}.intro{font-size:10.5pt}
+section{break-inside:avoid;padding:9px 0;margin:8px 0;border:0;border-radius:0;border-top:1px solid #b2c5bf}
+h2{font-size:13pt;margin:0 0 6px}.feedback:not(:empty){font-size:10pt;margin-top:6px;padding:5px 8px}
+.brand{font-size:13pt}input{border:0;border-bottom:1px solid #857a7a;border-radius:0;min-height:auto;padding:1px}
+table,.compare{margin:6px 0}th,td{padding:3px}thead th{font-size:10pt}
+.actions.prediction{display:flex;margin:6px 0}
+#written{display:block;white-space:pre-wrap;overflow-wrap:anywhere;min-height:26px;margin-top:7px}
+section:has(#written){break-inside:auto}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Activity files">
+<strong class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Benchplot</strong>
+<a href="timing-student.pdf" target="_blank" rel="noopener">Paper worksheet</a>
+<a href="../../index.html" target="_blank" rel="noopener">Open notebook</a>
+</nav></header>
+<main>
+<p class="kicker">Pendulum · 15 minutes · Simulated readings</p>
+<h1>Would you trust this stopwatch?</h1>
+<p class="intro">A student times ten complete swings at each length. The line fits almost perfectly. Decide which measurement to repeat and explain what the fit might hide.</p>
+<noscript><p>The interactive check needs JavaScript. The <a href="timing-student.pdf">paper worksheet</a> works without it.</p></noscript>
+<section aria-labelledby="predict-title">
+<h2 id="predict-title"><span class="num">01</span> Make a prediction</h2>
+<p>At 25 cm, ten swings take 10 s. At 225 cm, they take 30 s. For small swings, the period squared is proportional to length. What time do you predict at 100 cm?</p>
+<div class="actions prediction"><label for="time">Time for ten swings (s)</label><input id="time" inputmode="decimal" autocomplete="off"><button type="button" id="predict">Check prediction</button></div>
+<p class="feedback" id="predicted" role="status"></p>
+</section>
+<section aria-labelledby="fit-title">
+<h2 id="fit-title"><span class="num">02</span> Look past R² = 0.99659</h2>
+<p>Divide each time by ten and square the result to get T². The line uses all three points and a free intercept. Subtract fitted T² from measured T² to get each signed residual.</p>
+<table aria-label="Simulated pendulum readings and free fit">
+<thead><tr><th scope="col">Length<br>(cm)</th><th scope="col">10 swings<br>(s)</th><th scope="col">T²<br>(s²)</th><th scope="col">Fitted T²<br>(s²)</th><th scope="col">Residual<br>(s²)</th></tr></thead>
+<tbody>
+<tr><th scope="row">25</th><td>10</td><td><input id="q0" inputmode="decimal" aria-label="25 cm, squared period in seconds squared"></td><td>1.1673</td><td><input id="r0" aria-label="25 cm, residual in seconds squared"></td></tr>
+<tr><th scope="row">100</th><td>21</td><td><input id="q1" inputmode="decimal" aria-label="100 cm, squared period in seconds squared"></td><td>4.1422</td><td><input id="r1" aria-label="100 cm, residual in seconds squared"></td></tr>
+<tr><th scope="row">225</th><td>30</td><td><input id="q2" inputmode="decimal" aria-label="225 cm, squared period in seconds squared"></td><td>9.1004</td><td><input id="r2" aria-label="225 cm, residual in seconds squared"></td></tr>
+</tbody></table>
+<p class="hint">Round residuals to 0.001 s². Use a minus sign for points below the line. You can use a decimal point or comma in each box.</p>
+<div class="actions"><button type="button" id="check">Check my table</button></div>
+<p class="feedback" id="checked" role="status"></p>
+</section>
+<section aria-labelledby="repeat-title">
+<h2 id="repeat-title"><span class="num">03</span> Plan the next measurement</h2>
+<label for="why">Which timing would you repeat first? What would you check before blaming the stopwatch?</label>
+<textarea id="why" rows="3" placeholder="Use the residuals to justify your choice."></textarea>
+<p id="written"></p>
+<p class="hint">Compare your reasoning with a partner. This answer is yours to assess.</p>
+</section>
+<section aria-labelledby="compare-title">
+<h2 id="compare-title"><span class="num">04</span> Early or late?</h2>
+<p>At 100 cm, use 20 s as your reference time for ten swings. Calculate the signed change in T² for each timing before fitting another line.</p>
+<div class="compare"><label>19 s · change in s²<input id="early"></label><label>21 s · change in s²<input id="late"></label></div>
+<div class="actions"><button type="button" id="compare">Compare changes</button></div>
+<p class="feedback" id="compared" role="status"></p>
+</section>
+<p>Move the stopwatch in the simulation. Why does a change in a single time affect the residuals of all three readings?</p>
+<div class="actions"><a class="go" href="../../labs/timing.html" target="_blank" rel="noopener">Try the timing lab</a><a href="../../index.html#timing=210" target="_blank" rel="noopener">Inspect the three points</a><button type="button" class="plain" id="print">Print answers</button></div>
+</main>
+<footer><span>Answers stay in this tab. Print before reloading.</span><span>Built with OpenAI Codex · <a href="../../LICENSE">MIT licence</a></span></footer>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+function value(id) {
+  const s = get(id).value.trim().replace('−','-').replace(',','.');
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+function check(id,target,tolerance) {
+  const valid = Math.abs(value(id)-target) <= tolerance;
+  get(id).setAttribute('aria-invalid', String(!valid));
+  return valid;
+}
+function respond(id,ok,message) {
+  get(id).classList.toggle('ok',ok);
+  get(id).textContent=message;
+}
+function resetOnEdit(ids,out) {
+  ids.forEach(id=>get(id).addEventListener('input',()=>{
+    get(out).textContent='';
+    get(id).removeAttribute('aria-invalid');
+  }));
+}
+get('predict').onclick=()=>{
+  const pass=check('time',20,1e-9);
+  respond('predicted',pass,pass?'Yes. Four times the length gives twice the period. Ten swings should take 20 s.':'Use the ratio 100 / 25. How much does the period change when the length quadruples?');
+};
+get('check').onclick=()=>{
+  const rows=[[25,10,1.1673],[100,21,4.1422],[225,30,9.1004]];
+  const errors=[];
+  rows.forEach(([cm,seconds,fit],i)=>{
+    const squared=(seconds/10)**2;
+    const r=squared-fit;
+    const ok=check('q'+i,squared,1e-8);
+    if(!ok) errors.push('At '+cm+' cm, square the time for one swing.');
+    if(!check('r'+i,r,0.00050001)) {
+      if(ok && Math.abs(value('r'+i)+r)<0.00051) errors.push('At '+cm+' cm, reverse the subtraction to get the correct sign.');
+      else if(ok) errors.push('At '+cm+' cm, subtract '+fit.toFixed(4)+' from your T².');
+    }
+  });
+  respond('checked',!errors.length,errors.length ? errors.join(' ') : 'All six entries agree. The 100 cm reading is above the line. Both end readings are below it. Which has the largest absolute residual?');
+};
+get('compare').onclick=()=>{
+  const a=check('early',-.39,1e-8),b=check('late',.41,1e-8);
+  respond('compared',a&&b,a&&b ? 'Correct. A one-second delay changes T² by 0.41 s². Its residual is only about +0.268 s² because the fitted line moves too.' : 'Start with the square of 20 / 10. Subtract it from the square of 19 / 10 and then from the square of 21 / 10. Keep both signs.');
+};
+resetOnEdit(['time'],'predicted');
+resetOnEdit(['q0','q1','q2','r0','r1','r2'],'checked');
+resetOnEdit(['early','late'],'compared');
+window.onbeforeprint=()=>{get('written').textContent=get('why').value;};
+window.onafterprint=()=>{get('written').textContent='';};
+get('print').onclick=()=>window.print();
+</script>
+</body>
+</html>

@@ -95,10 +95,14 @@ function requestReplace(sample) {
   if (!['example','lesson'].includes(draft.source) && draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
   else pending();
 }
+function clearImportError() {
+  $('bulk').removeAttribute('aria-invalid');
+  $('importerror').textContent = '';
+}
 function openPaste(text = '') {
   $('format').textContent = preset.columns.join('  →  ');
   $('bulk').value = text;
-  $('importerror').textContent = '';
+  clearImportError();
   $('importer').showModal();
   $('bulk').focus();
 }
@@ -176,7 +180,7 @@ function hideTip() {
 }
 
 // Keep the source row separate from the slider index. Blank rows are skipped.
-function updateInspector() {
+function updateInspector(focusingSlider = false) {
   const i = model ? model.points.findIndex(p => p.row === draft.selectedRow) : -1;
   $('rows').querySelector('.mark')?.classList.remove('mark');
   $('inspector').hidden = i < 0;
@@ -211,13 +215,13 @@ function updateInspector() {
   }
   const description = summary.join(', ');
   slider.setAttribute('aria-valuetext',description);
-  // The focused slider already announces its value. Other controls need a live update.
-  $('announce').textContent = document.activeElement === slider ? '' : description;
+  // Leave the live region empty when the slider itself receives the value.
+  $('announce').textContent = focusingSlider || document.activeElement === slider ? '' : description;
 }
 function selectPoint(index, focus = false) {
   hideTip();
   draft.selectedRow = model?.points[index]?.row ?? null;
-  updateInspector();
+  updateInspector(focus);
   if (draft.selectedRow) {
     // Scroll only the table, so mobile readers don't lose sight of the graph.
     const box = document.querySelector('.tablebox');
@@ -285,11 +289,17 @@ $('experiment').onchange = selectExperiment;
 $('origin').onchange = e => {draft.origin = e.target.checked; calculate();};
 $('report').onclick = () => window.print();
 $('guide').onclick = () => $('help').showModal();
+$('skipRows').onclick = () => $('readingActions').focus();
+// WebKit can scroll just the caret into view, clipping the field below it.
+$('rows').addEventListener('focusin', ({target}) => {
+  if (target.matches(':focus-visible')) target.scrollIntoView({block:'nearest', inline:'nearest'});
+});
 $('add').onclick = addRow;
 $('empty').onclick = () => requestReplace(false);
 $('sample').onclick = () => requestReplace(true);
 $('replace').onclick = () => { $('confirm').close(); pending(); };
 $('paste').onclick = () => openPaste();
+$('bulk').oninput = clearImportError;
 $('pasteform').onsubmit = e => {
   e.preventDefault();
   try {
@@ -297,7 +307,13 @@ $('pasteform').onsubmit = e => {
     Benchplot.readings(preset, rows);
     replaceRows(rows,'user');
     $('importer').close();
-  } catch (err) { $('importerror').textContent = err.message; }
+    // A paste into a cell removes that cell when the new table is rendered.
+    $('paste').focus();
+  } catch (err) {
+    $('importerror').textContent = err.message;
+    $('bulk').setAttribute('aria-invalid','true');
+    $('bulk').focus();
+  }
 };
 for (const btn of document.querySelectorAll('[data-close]')) btn.onclick = () => btn.closest('dialog').close();
 for (const id of ['fit','residual']) $(id).onclick = () => {draft.residual = id === 'residual'; hideTip(); draw();};

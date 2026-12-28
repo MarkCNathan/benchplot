@@ -33,6 +33,57 @@ async function report(app, inspect) {
   assert.equal(await app.locator('#printRows tr').count(), 0);
 }
 
+async function checkTableKeyboard(app) {
+  const press = key => app.keyboard.press(key);
+  const active = () => app.evaluate(() => document.activeElement.id);
+  // A full table has 1,500 controls. Reach its actions without changing data.
+  await app.focus('#paste');
+  await press('Tab');
+  assert.equal(await active(), 'skipRows');
+  await press('Enter');
+  assert.equal(await active(), 'readingActions');
+  await press('Tab');
+  assert.equal(await active(), 'empty'); // Add row is disabled at 500.
+  await press('Enter');
+  assert.ok(await app.getByRole('dialog', {name:'Replace current readings?'}).isVisible());
+  assert.ok(await app.evaluate(() => document.activeElement.matches('#confirm [data-close]')));
+  await press('Enter');
+  assert.equal(await app.locator('#rows tr').count(), 500);
+
+  // A direct paste can replace the very cell that opened the dialog.
+  const first = app.locator('#rows input').first();
+  await first.focus();
+  await first.evaluate(el => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '1 2\n3 oops');
+    el.dispatchEvent(new ClipboardEvent('paste', {clipboardData:data, bubbles:true, cancelable:true}));
+  });
+  assert.ok(await app.getByRole('dialog', {name:'Paste two columns'}).isVisible());
+  assert.equal(await app.inputValue('#bulk'), '1 2\n3 oops');
+  await app.click('#pasteform .primary');
+  assert.equal(await active(), 'bulk');
+  assert.equal(await app.getAttribute('#bulk', 'aria-invalid'), 'true');
+  assert.match(await app.innerText('#importerror'), /line 2/);
+  assert.equal(await app.locator('#rows tr').count(), 500);
+  await app.fill('#bulk', Array.from({length:24}, (_,i) => i + ' ' + 2*i).join('\n'));
+  assert.equal(await app.getAttribute('#bulk', 'aria-invalid'), null);
+  await app.click('#pasteform .primary');
+  assert.equal(await active(), 'paste');
+  await press('Tab');
+  assert.equal(await active(), 'skipRows');
+  // Shift+Tab used to put the current field or Remove button under the header.
+  await app.focus('#add');
+  for (let i = 0; i < 24 * 3; i++) {
+    await press('Shift+Tab');
+    const visible = await app.evaluate(() => {
+      const el = document.activeElement;
+      const r = el.getBoundingClientRect();
+      return el.closest('#rows') && document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === el;
+    });
+    assert.ok(visible, 'Hidden table control after ' + (i+1) + ' steps');
+  }
+}
+
 async function check(context, file) {
   const original = await context.newPage();
   await original.goto(pathToFileURL(file).href);
@@ -61,6 +112,10 @@ async function check(context, file) {
   assert.equal(await text('#rowlabel'), 'Row 2');
   await app.click('#previous');
   assert.equal(await active(), 'point');
+  assert.equal(await text('#announce'), '');
+  const description = await slider.evaluate(el => el.getAttribute('aria-describedby')
+    .split(' ').map(id => document.getElementById(id).innerText).join(' '));
+  assert.match(description, /Row 1.*Fitted.*Residual.*-0\.167/s);
   assert.equal(await app.isDisabled('#previous'), true);
   await pressed('End');
   assert.equal(await text('#rowlabel'), 'Row 3');
@@ -168,6 +223,7 @@ async function check(context, file) {
   assert.equal(pdf.subarray(0,4).toString(), '%PDF');
   assert.equal(await app.locator('#printRows tr').count(), 0);
   assert.equal(await app.locator('#rows tr').count(), 500);
+  await checkTableKeyboard(app);
 }
 
 async function main() {
