@@ -1,5 +1,7 @@
 # Worked example: a voltage offset in an RC discharge
 
+Open the [ideal meter](https://markcnathan.github.io/benchplot/#rc=ideal) and [meter with an offset](https://markcnathan.github.io/benchplot/#rc=offset) in separate tabs. Each starts at 50 s. Move the point slider one step left to compare the residual at 40 s. Which fit gives the longer time constant?
+
 This synthetic example shows why a small constant offset matters when you fit an exponential decay, even when the offset looks tiny next to the starting voltage.
 
 ## The data

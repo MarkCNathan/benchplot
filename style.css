@@ -96,6 +96,8 @@ canvas{display:block;width:100%;height:clamp(290px,27vw,365px);touch-action:pan-
 .below{padding:9px 14px 9px 21px;font-size:14px}
 .below label{display:flex;align-items:center;gap:9px}
 input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+#rcCompare{margin-top:16px;padding:16px;background:white;border-radius:12px;line-height:1.6}
+#rcCompare a{display:inline-block;margin-right:18px;color:var(--accent);text-decoration:underline}
 .note{display:flex;align-items:baseline;gap:25px;max-width:900px;padding:25px 0;color:#3f5351}
 .note h2{white-space:nowrap;color:var(--accent)}
 .foot{border-top:1px solid #d8dfda;padding:18px 0 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -124,6 +126,7 @@ nav, .bar,.below,.head{gap:4px}button,.below{font-size:14px}nav button,.primary{
 @media(max-width:370px){.badge{display:none}nav button,.primary{padding:8px 6px}.below,.rowactions{flex-wrap:wrap}}
 #printChart,#printFit,#printRows{display:none}
 @media print{
+#rcCompare{display:none}
 @page{margin:12mm}
 body{background:white;font-size:12px}.bar{height:45px}main,.bar{width:100%}
 nav,.views,.tabs,button,.foot,#inspector,.pick:after,select,.below,.eyebrow,dialog,#tip,.rowactions{display:none!important}

@@ -317,6 +317,22 @@ async function main() {
     context.on('request', request => {
       if (/^https?:/.test(request.url())) errors.push(request.url());
     });
+    const notebook = await context.newPage();
+    await notebook.goto(pathToFileURL(file).href);
+    await notebook.selectOption('#experiment', 'rc');
+    const voltage = notebook.locator('#rows tr:first-child input').last();
+    await voltage.fill('4.75');
+    for (const [meter, tau, reading] of [['ideal', 10.02, '0.034'], ['offset', 13.50, '0.134']]) {
+      const trial = await openTab(context, notebook.locator('a[href="#rc=' + meter + '"]'));
+      assert.ok(Math.abs(parseFloat(await trial.innerText('#value')) - tau) < 0.01);
+      assert.equal(await trial.inputValue('#rows tr:last-child td:nth-child(3) input'), reading);
+      assert.equal(await trial.getAttribute('#residual', 'aria-pressed'), 'true');
+      await trial.click('#sample');
+      assert.match(await trial.innerText('#source'), /Simulated example/);
+      await trial.close();
+    }
+    assert.equal(await voltage.inputValue(), '4.75');
+    await notebook.close();
     await check(context, file);
     assert.deepEqual(errors, []);
     console.log('Passed offline navigation, point inspection, CSV, print, 500 rows and narrow screens.');

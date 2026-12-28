@@ -48,6 +48,7 @@ function selectExperiment() {
   if (draft.cycleCount == null) draft.cycleCount = '10';
   $('name').textContent = preset.name;
   $('origin').checked = draft.origin;
+  $('rcCompare').hidden = preset.id !== 'rc';
   $('origin').disabled = preset.id === 'rc';
   $('note').textContent = preset.note;
   $('quantity').textContent = preset.quantity + ' · ' + preset.symbol;
@@ -121,6 +122,7 @@ function addRow() {
 }
 function replaceRows(rows, source) {
   draft.selectedRow = null;
+  delete draft.meter;
   draft.rows = rows;
   draft.source = source;
   showRows();
@@ -144,6 +146,7 @@ function openPaste(text = '') {
   $('bulk').focus();
 }
 function sourceLabel() {
+  if (draft.source === 'example' && draft.meter) return draft.meter;
   return {example:'Simulated example',edited:'Edited example',lesson:'Simulated timing lab',user:'Your readings'}[draft.source];
 }
 function fitLabel() {
@@ -372,6 +375,17 @@ $('inspector').onkeydown = e => {
 chart.onpointermove = chart.onclick = inspect;
 chart.onpointerleave = e => {if (e.pointerType !== 'touch') {hideTip(); draw();}};
 for (const p of experiments) $('experiment').add(new Option(p.name,p.id));
+// Use millivolts so the rounded readings match the classroom worksheet.
+if (location.hash === '#rc=ideal' || location.hash === '#rc=offset') {
+  const offset = location.hash === '#rc=offset' ? 100 : 0;
+  const rows = [5000, 1839, 677, 249, 92, 34].map((mv, i) =>
+    [String(i * 10), ((mv + offset) / 1000).toFixed(3)]);
+  $('experiment').value = 'rc';
+  drafts.set('rc', {
+    rows, source:'example', origin:false, residual:true, selectedRow:6,
+    meter:offset ? 'Simulated · +0.10 V offset' : 'Simulated · ideal meter'
+  });
+}
 const handoff = /^#timing=(\d{3})$/.exec(location.hash);
 if (handoff) {
   const pendulum = experiments.find(p => p.id === 'pendulum');
