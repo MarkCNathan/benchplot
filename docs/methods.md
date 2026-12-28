@@ -4,7 +4,7 @@
 
 - **Pendulum.** With small angular excursions, a point-like bob and negligible dissipation, T = 2π√(L/g). Divide the length in cm by 100. Divide the ten-cycle time by 10, then square it. In T² vs L, the slope is 4π²/g. Reaction time and a systematic length offset can bias the result.
 - **Resistor.** For an ohmic element at fixed temperature, V = IR. Divide mA by 1000 to plot amperes. An intercept can capture a voltage offset. Heating can change the slope.
-- **Spring.** In static equilibrium within the linear elastic range, F = kx. Use extension, not the overall length. Divide cm by 100 and multiply load in grams by 9.81/1000. A mass of 100 g at 5 cm extension corresponds to 19.62 N/m if the line passes through the origin.
+- **Spring.** In static equilibrium within the linear elastic range, F = kx. Use extension, not the overall length. Divide cm by 100 and multiply load in grams by 9.81/1000. A mass of 100 g at 5 cm extension corresponds to 19.62 N/m if the line passes through the origin. [Worked example: when the mass hanger shifts the zero](examples/spring-hanger-offset.md).
 - **RC discharge.** In the ideal exponential model, V = V₀ exp(−t/τ). Taking ln(V / 1 V) gives slope −1/τ and intercept ln(V₀ / 1 V). A fixed zero intercept would assume V₀ = 1 V, so that control is disabled. A noise floor or voltage offset can distort low readings.
 - **Custom fit.** No transformation. The app assumes the units are consistent across the entire table.
 
