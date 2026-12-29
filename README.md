@@ -28,6 +28,8 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 
 ## Same spring, different answer?
 
+[Try the warming resistor example](docs/examples/resistor-heating.md). Can a nearly straight graph hide a change in resistance from 100.2 Ω to 108 Ω?
+
 [Compare two voltmeters](https://markcnathan.github.io/benchplot/#rc=ideal). Open the [offset meter](https://markcnathan.github.io/benchplot/#rc=offset) in a second tab. Both meters observe the same capacitor. Why does one suggest a longer discharge time? [Check the readings and explanation](docs/examples/rc-discharge-offset.md).
 
 [Move the ruler in the two-minute spring lab](https://markcnathan.github.io/benchplot/labs/spring.html). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
@@ -61,6 +63,8 @@ Each time the dialog opens, the option starts off. In the default mode, `1,2` is
 
 **Keyboard** · From **Paste data**, press Tab to reveal **Skip table**, then Enter to jump to the reading actions. If Tab skips buttons on a Mac, try Option+Tab. From **Inspect points**, press Enter and use the arrow keys to compare readings, including points that overlap. Escape closes the details.
 
+**Custom linear fit** accepts optional axis labels such as Time (s) and Distance (cm). These labels travel with the graph, printout and CSV. They do not convert your readings. CSV headers starting with `=`, `+`, `-` or `@` get an “Input · ” prefix so spreadsheets treat them as text.
+
 **Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, the pendulum oscillation count when applicable, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
 
 For closely spaced timestamps or other large starting values, an axis can show differences. A tick of 2 on an axis labelled **x − 1700000000** means x = 1700000002. Point details and the fit still use the original coordinates.
@@ -73,8 +77,8 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
-- **Physics, no coding** · [Show how a warming resistor can hide behind a nearly straight line](https://github.com/MarkCNathan/benchplot/issues/22). Start by sharing simulated current and voltage pairs in the issue. You can write the example in your browser.
-- **JavaScript** · [Keep measurement names and units on custom plots and exports](https://github.com/MarkCNathan/benchplot/issues/21). A reader should be able to tell centimetres from metres on a downloaded graph.
+- **Accessibility** · [Check whether a screen reader distinguishes two readings on the same dot](https://github.com/MarkCNathan/benchplot/issues/25). Try four simulated points and tell us what you hear.
+- **Physics** · Propose a [worked example](CONTRIBUTING.md#a-first-contribution-without-coding) from a lab you know. Include a hand calculation that another student can reproduce.
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
