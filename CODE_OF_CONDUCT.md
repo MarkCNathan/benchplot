@@ -17,4 +17,6 @@ Harassment, intimidation, discriminatory language, personal attacks, threats, un
 
 ## Reporting and enforcement
 
-If you experience or witness unacceptable behaviour, contact the project maintainer privately through GitHub. Reports will be reviewed promptly and fairly, and the maintainer may edit or remove comments, close discussions, or restrict participation where needed to keep the project safe.
+Reports of unacceptable behaviour should go to the project maintainer through a private route, not a public issue. That private route still needs to be set up and named here before this code of conduct goes live, so please do not treat this draft as the reporting instructions yet.
+
+Once a report is received, the maintainer may edit or remove comments, close discussions, or restrict participation where needed to keep the project safe.
