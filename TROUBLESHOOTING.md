@@ -1,12 +1,34 @@
 # Troubleshooting
 
-This guide covers common problems with Benchplot, the offline physics lab analysis tool that runs in your browser.
+This guide covers common problems with benchplot, the offline physics lab analysis tool that runs in your browser.
 
 ## Pasted readings are not accepted
 
-- Use two numeric columns with decimal points and no header, up to 500 rows.
-- Separate the columns with tabs, spaces, commas or semicolons, and remove units from the pasted values.
-- Check that each row has the same number of values and that no cell contains text.
+The usual cause is a header row, units in the cells, or decimal commas on the default setting. This paste will not work as it stands:
+
+```text
+Voltage (V), Current (A)
+1,0, 0,21
+2,0, 0,42
+```
+
+There are three problems there: the header row is text, and with decimal points expected by default, each decimal comma looks like a column separator, so every row appears to have four values instead of two.
+
+The corrected paste drops the header and uses decimal points:
+
+```text
+1.0, 0.21
+2.0, 0.42
+```
+
+If your readings use decimal commas, you can keep them, but turn on the decimal comma option first and separate the columns with a tab, space or semicolon:
+
+```text
+1,0; 0,21
+2,0; 0,42
+```
+
+Two numeric columns, no header, up to 500 rows.
 
 ## The fit or result looks wrong
 
@@ -18,7 +40,7 @@ This guide covers common problems with Benchplot, the offline physics lab analys
 
 - Use a current desktop browser and allow downloads from the page.
 - For CSV, check that you pasted the two raw columns when re-importing, rather than the full exported table.
-- For Print / PDF, check that pop-ups and the print dialogue are not blocked by the browser.
+- Print / PDF opens the print dialog directly.
 
 ## Still stuck
 
