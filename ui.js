@@ -180,7 +180,7 @@ function calculate() {
     const offsetX = axisOrigin(points.map(p => p.x));
     const offsetY = axisOrigin(points.map(p => p.y));
     const shiftedFit = offsetY && axisOrigin([...points.map(p => p.y), ...points.map(p => fit.predict(p.x))]);
-    model = {points, fit, preset, result, offsetX, offsetY, shiftedFit};
+    model = {points, fit, preset, result, offsetX, offsetY, shiftedFit, labels:axisLabels()};
     if (!result) {
       $('message').textContent = preset.id === 'rc' && fit.slope === 0
         ? 'No voltage decay detected. A zero slope gives no finite time constant.'
@@ -218,7 +218,7 @@ function draw() {
   $('axisnote').hidden = !(model?.offsetX || (!residual && model?.shiftedFit));
   const notes = ['summary','axisnote','roundoff'].filter(id => !$(id).hidden);
   chart.setAttribute('aria-describedby',notes.join(' '));
-  chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + preset.axes[1] + ' against ' + preset.axes[0]);
+  chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + model?.labels?.[1] + ' against ' + model?.labels?.[0]);
   marks = plot(chart,chart.clientWidth,chart.clientHeight,Math.min(devicePixelRatio || 1,3),model,residual,draft.selectedRow ?? highlight);
 }
 function hideTip() {
@@ -247,7 +247,7 @@ function updateInspector(focusingSlider = false) {
   $('previous').disabled = i === 0;
   $('next').disabled = i === points.length-1;
   $('rowlabel').textContent = 'Row ' + p.row;
-  const [x,y] = preset.axes;
+  const [x,y] = model.labels;
   const fields = [
     ['x', x, p.x],
     ['y', y, p.y],
