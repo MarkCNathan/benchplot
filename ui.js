@@ -243,8 +243,9 @@ function updateInspector(focusingSlider = false) {
   const p = points[i];
   $('rows').rows[p.row-1].classList.add('mark');
   const slider = $('point');
-  slider.max = points.length;
-  slider.value = i+1;
+  // Start at zero so readers that announce a percentage reach 100% at the last point.
+  slider.max = points.length-1;
+  slider.value = i;
   $('previous').disabled = i === 0;
   $('next').disabled = i === points.length-1;
   $('rowlabel').textContent = 'Row ' + p.row;
@@ -382,9 +383,9 @@ for (const btn of document.querySelectorAll('[data-close]')) btn.onclick = () =>
 for (const id of ['fit','residual']) $(id).onclick = () => {draft.residual = id === 'residual'; hideTip(); draw();};
 $('inspect').onclick = () => selectPoint(draft.selectedRow ? -1 : 0, true);
 $('dismiss').onclick = () => selectPoint(-1, true);
-$('point').oninput = e => selectPoint(Number(e.target.value)-1);
-$('previous').onclick = () => selectPoint(Number($('point').value)-2, true);
-$('next').onclick = () => selectPoint(Number($('point').value), true);
+$('point').oninput = e => selectPoint(e.target.valueAsNumber);
+$('previous').onclick = () => selectPoint($('point').valueAsNumber-1, true);
+$('next').onclick = () => selectPoint($('point').valueAsNumber+1, true);
 $('inspector').onkeydown = e => {
   if (e.key === 'Escape') selectPoint(-1, true);
 };
