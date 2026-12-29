@@ -5,8 +5,12 @@ const drafts = new Map();
 let preset, draft, model, marks = [], highlight = -1, pending;
 const fmt = (v, digits = 5) => v == null ? '—' : String(Number(v.toPrecision(digits)));
 const examples = (cycles = 10) => Benchplot.examples(preset, cycles);
-const readingColumns = () => preset.columns.map((name, j) =>
-  preset.id === 'pendulum' && j === 1 ? $('c1').textContent : name);
+const axisLabels = () => preset.id === 'linear'
+  ? [draft.labels?.x?.trim() || 'x', draft.labels?.y?.trim() || 'y']
+  : preset.axes;
+const readingColumns = () => preset.id === 'linear'
+  ? axisLabels()
+  : preset.columns.map((name, j) => preset.id === 'pendulum' && j === 1 ? $('c1').textContent : name);
 const validCycleCount = value => {
   const count = Number(value);
   return String(value).trim() !== '' && Number.isSafeInteger(count) && count > 0 ? count : null;
@@ -42,16 +46,20 @@ function readingOptions() {
 function selectExperiment() {
   preset = experiments.find(e => e.id === $('experiment').value);
   if (!drafts.has(preset.id)) {
-    drafts.set(preset.id, {rows: examples(), source:'example', origin:false, cycleCount:'10'});
+    drafts.set(preset.id, {rows: examples(), source:'example', origin:false, cycleCount:'10', labels:{x:'',y:''}});
   }
   draft = drafts.get(preset.id);
   if (draft.cycleCount == null) draft.cycleCount = '10';
+  if (!draft.labels) draft.labels = {x:'', y:''};
   $('name').textContent = preset.name;
   $('origin').checked = draft.origin;
   $('rcCompare').hidden = preset.id !== 'rc';
   $('origin').disabled = preset.id === 'rc';
   $('note').textContent = preset.note;
   $('quantity').textContent = preset.quantity + ' · ' + preset.symbol;
+  $('customLabels').hidden = preset.id !== 'linear';
+  $('xLabel').value = draft.labels.x;
+  $('yLabel').value = draft.labels.y;
   $('formula').textContent = preset.formula;
   preset.columns.forEach((name, j) => $('c' + j).textContent = name);
   $('cycleCount').value = draft.cycleCount;
@@ -314,7 +322,7 @@ function download(blob, ext) {
 $('csv').onclick = () => {
   const {points,fit} = model;
   const extra = preset.id === 'pendulum' ? ['Oscillations timed'] : [];
-  const rows = [['Row', ...readingColumns(),...extra,'x · '+preset.axes[0],'y · '+preset.axes[1],'Fitted y','Residual','Data source','Fit']];
+  const rows = [['Row', ...readingColumns(),...extra,'x · '+model.labels[0],'y · '+model.labels[1],'Fitted '+model.labels[1],'Residual · '+model.labels[1],'Data source','Fit']];
   points.forEach((p,i) => rows.push([p.row,...p.raw,...(preset.id === 'pendulum' ? [Number(draft.cycleCount)] : []),p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
   const csv = rows.map(r => r.map(v => typeof v === 'number' ? String(v) : '"' + v.replaceAll('"','""') + '"').join(',')).join('\r\n');
   download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),'csv');
@@ -327,6 +335,10 @@ $('png').onclick = () => {
   out.toBlob(b => download(b, 'png'));
 };
 $('experiment').onchange = selectExperiment;
+for (const [id, axis] of [['xLabel','x'],['yLabel','y']]) $(id).oninput = e => {
+  draft.labels[axis] = e.target.value;
+  showRows();
+};
 $('cycleCount').oninput = e => {
   draft.cycleCount = e.target.value;
   updateCycleControl();
@@ -414,7 +426,7 @@ window.onbeforeprint = () => {
   const head = table.createTHead().insertRow();
   // The raw column is already the plotted value for an identity transform.
   const axes = ['x','y'].filter((_,i) => preset.transform[i] !== 'identity');
-  const labels = axes.map(axis => axis + ' · ' + preset.axes[axis === 'x' ? 0 : 1]);
+  const labels = axes.map(axis => axis + ' · ' + model.labels[axis === 'x' ? 0 : 1]);
   for (const label of ['Row', ...readingColumns(), ...labels, 'Fitted y', 'Residual']) {
     const th = document.createElement('th');
     th.scope = 'col';
