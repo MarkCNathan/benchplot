@@ -391,6 +391,13 @@ $('inspector').onkeydown = e => {
 chart.onpointermove = chart.onclick = inspect;
 chart.onpointerleave = e => {if (e.pointerType !== 'touch') {hideTip(); draw();}};
 for (const p of experiments) $('experiment').add(new Option(p.name,p.id));
+if (location.hash === '#overlap') {
+  $('experiment').value = 'linear';
+  drafts.set('linear', {
+    rows:[['0','0'],['1','2'],['1','2'],['2','2']],
+    source:'example', origin:false, residual:true
+  });
+}
 // Use millivolts so the rounded readings match the classroom worksheet.
 if (location.hash === '#rc=ideal' || location.hash === '#rc=offset') {
   const offset = location.hash === '#rc=offset' ? 100 : 0;

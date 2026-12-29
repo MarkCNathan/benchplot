@@ -107,6 +107,11 @@ input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
 .note{display:flex;align-items:baseline;gap:25px;max-width:900px;padding:25px 0;color:#3f5351}
 .note h2{white-space:nowrap;color:var(--accent)}
 .foot{border-top:1px solid #d8dfda;padding:18px 0 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.practice{width:100%;font-size:15px;line-height:1.55}
+.practice summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.practice h3{font-size:16px;margin-top:16px;color:var(--fg)}
+.practice p{max-width:72ch;margin-top:6px}
+.practice a{color:var(--accent);text-underline-offset:3px}
 .online{display:flex;flex-wrap:wrap;gap:10px 18px}
 .online a{color:var(--accent);font-size:14px;font-weight:600;text-underline-offset:3px}
 dialog{width:min(475px,94%);border:1px solid var(--line);color:var(--fg);padding:26px;border-radius:16px}

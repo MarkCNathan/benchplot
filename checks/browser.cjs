@@ -353,6 +353,22 @@ async function main() {
       assert.match(await trial.innerText('#source'), /Simulated example/);
       await trial.close();
     }
+    await notebook.click('.practice summary');
+    const overlap = await openTab(context, notebook.locator('a[href="#overlap"]'));
+    await overlap.click('#inspect');
+    for (const row of [2, 3]) {
+      await overlap.keyboard.press('ArrowRight');
+      const description = await overlap.getAttribute('#point', 'aria-valuetext');
+      assert.ok(description.startsWith('Row ' + row + ','));
+      assert.ok(description.endsWith('+0.5'));
+    }
+    await overlap.keyboard.press('Escape');
+    assert.equal(await overlap.evaluate(() => document.activeElement.id), 'inspect');
+    await overlap.close();
+    const exact = await openTab(context, notebook.locator('a[href="#timing=200"]'));
+    assert.equal(await exact.innerText('#yvalue'), '4');
+    assert.equal(await exact.innerText('#rowlabel'), 'Row 2');
+    await exact.close();
     assert.equal(await voltage.inputValue(), '4.75');
     await notebook.close();
     await check(context, file);
