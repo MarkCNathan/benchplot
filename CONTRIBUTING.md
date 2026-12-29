@@ -4,6 +4,22 @@ We welcome corrections, reproducible lab examples and improvements that make the
 
 ## A first contribution without coding
 
+### Check a pendulum reading
+
+[Load the simulated readings](https://markcnathan.github.io/benchplot/#timing=200) and look at the 100 cm row. The stopwatch displays 20.0 s for 10 swings. Suppose it rounds to the nearest 0.1 s. Which times could give that display?
+
+Check [issue #26](https://github.com/MarkCNathan/benchplot/issues/26) for existing answers first. If the calculation is still open, copy these prompts into a reply and fill in your reasoning. If someone has already posted a calculation, you can check their bounds independently. No need to create a file to join the discussion.
+
+```text
+10 swings — possible total times (s) and period range (s):
+20 swings at the same period — display (s) and period range (s):
+One period range converted to T² (s²), showing the calculation:
+Why the fitted slope can have zero standard error here:
+One effect the stopwatch rounding model misses:
+```
+
+### Write up a lab example
+
 1. Pick an experiment you have performed. Reproduce a confusing result or find a step another student might miss.
 2. On GitHub, use **Add file** and **Create new file** to propose a Markdown page under `docs/examples/`. GitHub may offer to create a fork for you.
 3. Include the experimental setup, the two input units, two paste-ready numeric columns without headings and one independent calculation. Put units outside the data block. Identify synthetic data clearly. Explain what a student should notice in the residuals and what could invalidate the result.

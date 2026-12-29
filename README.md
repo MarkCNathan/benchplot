@@ -78,7 +78,7 @@ The default is unweighted ordinary least squares with a free intercept. A zero i
 Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [contribution guide](CONTRIBUTING.md) first. Please focus on one problem and include a check another person can repeat.
 
 - **Accessibility** · [Check whether a screen reader distinguishes two readings on the same dot](https://github.com/MarkCNathan/benchplot/issues/25). Try four simulated points and tell us what you hear.
-- **Physics** · Propose a [worked example](CONTRIBUTING.md#a-first-contribution-without-coding) from a lab you know. Include a hand calculation that another student can reproduce.
+- **Physics** · [How precise is a perfect pendulum fit?](https://github.com/MarkCNathan/benchplot/issues/26) Compare timing 10 and 20 swings with a stopwatch. [Start with a calculator and a short reply](CONTRIBUTING.md#check-a-pendulum-reading).
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
