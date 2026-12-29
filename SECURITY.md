@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Security fixes are applied to the latest version of benchplot on the `main` branch, including the hosted browser build and the bundled offline file. Older downloads, snapshots and forks may not receive fixes.
+Security fixes are applied to the latest version of benchplot on the `main` branch. That covers the hosted browser build, which updates when the site is redeployed, and the latest tagged offline download. An offline copy you have already downloaded does not receive updates by itself, so check for a newer tagged download if a fix is announced. Older downloads, snapshots and forks may not receive fixes.
 
 ## Reporting a vulnerability
 
 Please do not open a public issue for a vulnerability or for private laboratory data exposed through an import, export or shared link.
 
-Contact the maintainer through a private channel listed on their GitHub profile. If GitHub private vulnerability reporting is enabled for this repository, you can also use the **Report a vulnerability** option in the repository Security tab.
+Vulnerabilities should be reported privately to the maintainer. The verified private reporting route still needs to be named here before this policy goes live, for example by enabling GitHub private vulnerability reporting for this repository and linking to it. Until that route is in place, please do not treat this draft as the reporting instructions.
 
 Include:
 
