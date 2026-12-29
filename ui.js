@@ -218,7 +218,7 @@ function draw() {
   $('axisnote').hidden = !(model?.offsetX || (!residual && model?.shiftedFit));
   const notes = ['summary','axisnote','roundoff'].filter(id => !$(id).hidden);
   chart.setAttribute('aria-describedby',notes.join(' '));
-  chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + model?.labels?.[1] + ' against ' + model?.labels?.[0]);
+  chart.setAttribute('aria-label', (residual ? 'Residuals of ' : '') + (model?.labels || axisLabels())[1] + ' against ' + (model?.labels || axisLabels())[0]);
   marks = plot(chart,chart.clientWidth,chart.clientHeight,Math.min(devicePixelRatio || 1,3),model,residual,draft.selectedRow ?? highlight);
 }
 function hideTip() {
@@ -427,7 +427,7 @@ window.onbeforeprint = () => {
   // The raw column is already the plotted value for an identity transform.
   const axes = ['x','y'].filter((_,i) => preset.transform[i] !== 'identity');
   const labels = axes.map(axis => axis + ' · ' + model.labels[axis === 'x' ? 0 : 1]);
-  for (const label of ['Row', ...readingColumns(), ...labels, 'Fitted y', 'Residual']) {
+  for (const label of ['Row', ...readingColumns(), ...labels, 'Fitted ' + model.labels[1], 'Residual · ' + model.labels[1]]) {
     const th = document.createElement('th');
     th.scope = 'col';
     th.textContent = label;
