@@ -114,7 +114,7 @@ async function check(context, file) {
   assert.equal(await active(), 'point');
   assert.equal(await text('#announce'), '');
   // The description must not announce the same reading again on focus.
-  assert.match(await slider.getAttribute('aria-valuetext'), /Row 1.*Fitted.*Residual.*-0\.167/);
+  assert.match(await slider.getAttribute('aria-valuetext'), /Row 1.*Fitted.*Residual.*minus 0\.167/);
   assert.doesNotMatch(await slider.getAttribute('aria-describedby') || '', /\b(rowlabel|pointValues)\b/);
   assert.equal(await slider.getAttribute('aria-details'), 'pointValues');
   assert.equal(await app.isDisabled('#previous'), true);
@@ -131,6 +131,7 @@ async function check(context, file) {
   await app.locator('#rows input').nth(3).fill('20');
   assert.equal(await text('#source'), 'Edited example');
   assert.equal(await text('#residualvalue'), '0');
+  assert.match(await slider.getAttribute('aria-valuetext'), /Residual · Period² \(s²\) 0$/);
 
   const paste = async data => {
     await app.click('#paste');
@@ -364,7 +365,9 @@ async function main() {
       assert.equal(await overlap.inputValue('#point'), String(row - 1));
       const description = await overlap.getAttribute('#point', 'aria-valuetext');
       assert.ok(description.startsWith('Row ' + row + ','));
-      assert.ok(description.endsWith(row === 2 || row === 3 ? '+0.5' : '-0.5'));
+      const positive = row === 2 || row === 3;
+      assert.ok(description.endsWith(positive ? 'plus 0.5' : 'minus 0.5'));
+      assert.equal(await overlap.innerText('#residualvalue'), positive ? '+0.5' : '-0.5');
       assert.equal(await overlap.innerText('#announce'), '');
     }
     await overlap.keyboard.press('Escape');
