@@ -8,6 +8,8 @@ For guided practice, download the **Student** ZIP from the [latest release](http
 
 [Reuse this lab in a course or lab manual](reuse.md)
 
+For a physical experiment, use the [lab readings checklist](../recording-lab-readings.md) to keep instrument resolution, repeats and unusual readings with your results.
+
 ## Student activity
 
 1. A student times ten complete swings at each length. At small angles the square of the period is proportional to the length. Use only the **first and last** readings to predict the time for ten swings at 100 cm. Explain your prediction.
