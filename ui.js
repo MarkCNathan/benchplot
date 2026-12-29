@@ -338,6 +338,7 @@ $('png').onclick = () => {
 $('experiment').onchange = selectExperiment;
 for (const [id, axis] of [['xLabel','x'],['yLabel','y']]) $(id).oninput = e => {
   draft.labels[axis] = e.target.value;
+  readingColumns().forEach((name, j) => $('c' + j).textContent = name);
   showRows();
 };
 $('cycleCount').oninput = e => {
