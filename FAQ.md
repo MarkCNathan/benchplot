@@ -1,33 +1,15 @@
 # Frequently asked questions
 
-## What is Benchplot?
+Most of the basics live in the [README](README.md). This page covers the paste questions that tend to trip students up.
 
-Benchplot is an offline physics lab analysis tool that runs in the browser. Paste two columns of readings, fit a line, inspect the residuals, and export graphs or CSV files.
+## Why did my pasted readings not come through as expected?
 
-## Do I need an internet connection or an account?
+Benchplot expects two numeric columns, with no header row. Tabs, spaces, commas and semicolons can separate the two columns, and you can paste up to 500 rows.
 
-No. Open the downloaded `Benchplot.html` file in a desktop browser. You can disconnect from the internet and keep working, and there is no account to create.
+## My readings use decimal commas. What should I do?
 
-## Which experiments are included?
+By default benchplot expects decimal points, so a value like 0.42 should be written with a point. Decimal commas are an opt-in: if your readings use commas as the decimal mark, for example 0,42, turn on the decimal comma option before pasting, and separate the two columns with a tab, space or semicolon instead. If you paste decimal comma data with the default setting, the comma can be read as the column separator, which splits one number into two.
 
-Simple pendulum, Ohm's law, spring extension, RC discharge, and a custom linear fit. The [README](README.md) lists what to enter, what is plotted, and how the result is calculated for each one.
+## Can I paste the same setting twice?
 
-## What format should my readings be in?
-
-Use two numeric columns with decimal points, no header, and up to 500 rows. Tabs, spaces, commas and semicolons can separate the columns.
-
-## The line looks good, so is my result right?
-
-Not necessarily. A high R squared can hide a timing error, as the worked example in the README shows. Check the residuals: a point far from the fitted line deserves a second look at the reading behind it.
-
-## How do I export my work?
-
-Save PNG exports the displayed graph. Export CSV includes the raw pairs, transformed coordinates, predictions and residuals, and you can paste the two raw columns back in later. Print / PDF opens your browser print dialog.
-
-## How do I develop or test Benchplot?
-
-Extract the source ZIP and open `index.html` directly. No build step is needed. With Node.js 20 or later, run `node --test` in the repository directory, and run `node bundle.mjs` to create the portable HTML files.
-
-## How do I report a problem or contribute?
-
-Report a problem with a few anonymous readings, their units, and the result you expected. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute an experiment, a worked example or a fix.
+Yes. If you took two separate readings at one setting, paste both rows. Keeping both lets the fit see the spread between the repeats.
