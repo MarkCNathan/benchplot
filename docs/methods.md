@@ -2,7 +2,7 @@
 
 ## From readings to axes
 
-- **Pendulum.** With small angular excursions, a point-like bob and negligible dissipation, T = 2π√(L/g). Divide the length in cm by 100. Divide the ten-cycle time by 10, then square it. In T² vs L, the slope is 4π²/g. Reaction time and a systematic length offset can bias the result.
+- **Pendulum.** With small angular excursions, a point-like bob and negligible dissipation, T = 2π√(L/g). Divide the length in cm by 100. For a total time t over N complete oscillations, plot T² = (t/N)². Set **Oscillations timed** to the count used for every row (default 10). For example, 40 s over 20 oscillations gives T² = 4 s². If rows use different counts, convert each to a one-cycle period first and set the count to 1. In T² vs L, the slope is 4π²/g. Reaction time and a systematic length offset can bias the result.
 - **Resistor.** For an ohmic element at fixed temperature, V = IR. Divide mA by 1000 to plot amperes. An intercept can capture a voltage offset. Heating can change the slope.
 - **Spring.** In static equilibrium within the linear elastic range, F = kx. Use extension, not the overall length. Divide cm by 100 and multiply load in grams by 9.81/1000. A mass of 100 g at 5 cm extension corresponds to 19.62 N/m if the line passes through the origin. [Worked example: when the mass hanger shifts the zero](examples/spring-hanger-offset.md).
 - **RC discharge.** In the ideal exponential model, V = V₀ exp(−t/τ). Taking ln(V / 1 V) gives slope −1/τ and intercept ln(V₀ / 1 V). A fixed zero intercept would assume V₀ = 1 V, so that control is disabled. A noise floor or voltage offset can distort low readings.
