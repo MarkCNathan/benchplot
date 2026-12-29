@@ -113,9 +113,10 @@ async function check(context, file) {
   await app.click('#previous');
   assert.equal(await active(), 'point');
   assert.equal(await text('#announce'), '');
-  const description = await slider.evaluate(el => el.getAttribute('aria-describedby')
-    .split(' ').map(id => document.getElementById(id).innerText).join(' '));
-  assert.match(description, /Row 1.*Fitted.*Residual.*-0\.167/s);
+  // The description must not announce the same reading again on focus.
+  assert.match(await slider.getAttribute('aria-valuetext'), /Row 1.*Fitted.*Residual.*-0\.167/);
+  assert.doesNotMatch(await slider.getAttribute('aria-describedby') || '', /\b(rowlabel|pointValues)\b/);
+  assert.equal(await slider.getAttribute('aria-details'), 'pointValues');
   assert.equal(await app.isDisabled('#previous'), true);
   await pressed('End');
   assert.equal(await text('#rowlabel'), 'Row 3');
@@ -286,7 +287,7 @@ async function check(context, file) {
   await app.locator('#rows input').last().fill('10');
   await app.click('#inspect');
   await pressed('End');
-  assert.equal(await slider.inputValue(), '4');
+  assert.equal(await slider.inputValue(), '3'); // Fourth point, fifth source row.
   assert.equal(await text('#rowlabel'), 'Row 5');
   assert.equal(await text('#rows .mark td:first-child'), '5');
   assert.equal(await text('#residualvalue'), '+0.18181818');
@@ -356,11 +357,15 @@ async function main() {
     await notebook.click('.practice summary');
     const overlap = await openTab(context, notebook.locator('a[href="#overlap"]'));
     await overlap.click('#inspect');
-    for (const row of [2, 3]) {
-      await overlap.keyboard.press('ArrowRight');
+    assert.equal(await overlap.getAttribute('#point', 'min'), '0');
+    assert.equal(await overlap.getAttribute('#point', 'max'), '3');
+    for (const row of [1, 2, 3, 4]) {
+      if (row > 1) await overlap.keyboard.press('ArrowRight');
+      assert.equal(await overlap.inputValue('#point'), String(row - 1));
       const description = await overlap.getAttribute('#point', 'aria-valuetext');
       assert.ok(description.startsWith('Row ' + row + ','));
-      assert.ok(description.endsWith('+0.5'));
+      assert.ok(description.endsWith(row === 2 || row === 3 ? '+0.5' : '-0.5'));
+      assert.equal(await overlap.innerText('#announce'), '');
     }
     await overlap.keyboard.press('Escape');
     assert.equal(await overlap.evaluate(() => document.activeElement.id), 'inspect');
