@@ -64,6 +64,7 @@ function selectExperiment() {
   preset.columns.forEach((name, j) => $('c' + j).textContent = name);
   $('cycleCount').value = draft.cycleCount;
   updateCycleControl();
+  readingColumns().forEach((name, j) => $('c' + j).textContent = name);
   showRows();
   document.querySelector('.tablebox').scrollTop = 0;
 }
