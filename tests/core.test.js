@@ -135,6 +135,23 @@ test('empty rows retain source row numbers and partial pairs fail', () => {
 test('paste accepts common delimiters and scientific notation', () => {
   assert.deepEqual(parse('1,2\r\n 3  4\n5;6\n7\t-8e-3'),[['1','2'],['3','4'],['5','6'],['7','-8e-3']]);
 });
+test('paste reports the original line after a leading blank', () => {
+  assert.throws(() => parse('\n1 bad'), /Check line 2\./);
+});
+test('paste reports the original line after blank or whitespace-only lines', () => {
+  assert.throws(() => parse('1 2\n\n3 bad'), /Check line 3\./);
+  assert.throws(() => parse('1 2\n \t \n3 bad'), /Check line 3\./);
+});
+test('paste counts each Windows line ending once, including blank lines', () => {
+  assert.throws(() => parse('\r\n1 2\r\n\r\n3 bad'), /Check line 4\./);
+});
+test('blank lines contribute neither readings nor rows toward the paste limit', () => {
+  assert.deepEqual(parse('\n1 2\n   \n3,4\n'), [['1','2'],['3','4']]);
+  const full = '1 2\n\n'.repeat(500);
+  assert.equal(parse(full).length, 500);
+  assert.throws(() => parse(full + '3 4'), /Provide 1 to 500 rows/);
+  assert.throws(() => parse('\n  \n'), /Provide 1 to 500 rows/);
+});
 test('decimal-comma paste is opt-in and normalizes tab-delimited spreadsheet cells', () => {
   const text = '1,5\t2,75\r\n3,5\t7,25';
   const rows = parse(text, true);

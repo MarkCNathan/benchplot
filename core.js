@@ -13,8 +13,8 @@ const Benchplot = (() => {
 
   // Keep empty fields visible so an import cannot silently shift a column.
   function parse(text, decimalComma = false) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
     if (decimalComma) {
-      const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
       const rows = [];
       for (const [i, line] of lines.entries()) {
         // Ignore blank lines, but keep a tab-only row so empty cells are rejected.
@@ -30,9 +30,9 @@ const Benchplot = (() => {
       if (!rows.length || rows.length > limit) throw Error('Provide 1 to 500 rows of numbers.');
       return rows;
     }
-    const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).filter(s => s.trim());
-    if (!lines.length || lines.length > limit) throw Error('Provide 1 to 500 rows of numbers.');
-    return lines.map((line, i) => {
+    const nonblank = [...lines.entries()].filter(([, line]) => line.trim());
+    if (!nonblank.length || nonblank.length > limit) throw Error('Provide 1 to 500 rows of numbers.');
+    return nonblank.map(([i, line]) => {
       const pair = (/[\t,;]/.test(line) ? line.split(/[\t,;]/) : line.trim().split(/\s+/)).map(s => s.trim());
       if (pair.length !== 2 || !pair.every(s => number.test(s) && Number.isFinite(+s))) {
         throw Error('Check line ' + (i + 1) + '. Use two numbers per line, decimal points and no header.');
