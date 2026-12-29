@@ -6,6 +6,8 @@ This 15-minute activity uses simulated pendulum readings. A pencil and a calcula
 
 For guided practice, download the **Student** ZIP from the [latest release](https://github.com/MarkCNathan/benchplot/releases/latest). Extract it, keep the files together and open **Start.html**. You can check the calculations and print your responses. The full classroom ZIP adds the [teacher guide](Guide.txt) and answer key. Give students the separate Student ZIP.
 
+[Reuse this lab in a course or lab manual](reuse.md)
+
 ## Student activity
 
 1. A student times ten complete swings at each length. At small angles the square of the period is proportional to the length. Use only the **first and last** readings to predict the time for ten swings at 100 cm. Explain your prediction.
