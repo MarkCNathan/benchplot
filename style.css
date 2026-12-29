@@ -58,6 +58,12 @@ h2{font-size:18px;letter-spacing:-.5px}
 .cycle-control label{font-weight:650;color:var(--fg)}
 .cycle-control input{width:82px;border:1px solid #93a5a2;border-radius:6px;padding:5px 7px;font:14px var(--mono);background:white}
 .cycle-control span{font-size:12px}
+.custom-labels{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.custom-labels[hidden]{display:none}
+.custom-labels strong{color:var(--fg)}
+.custom-labels label{display:flex;align-items:center;gap:5px}
+.custom-labels input{min-width:0;width:100%;border:1px solid #93a5a2;border-radius:6px;padding:5px 7px;font-size:14px;background:white}
+.custom-labels span{grid-column:2/-1;font-size:12px}
 #skipRows{position:absolute;left:12px;background:white;color:var(--accent)}
 .rowactions:focus{outline-offset:-4px}
 /* Keep a keyboard-focused row below the sticky headings, even when they wrap. */
