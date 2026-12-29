@@ -35,7 +35,7 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
   g.fillStyle = '#fff';
   g.fillRect(0, 0, width, height);
   if (!model) return [];
-  const {points, fit, preset} = model;
+  const {points, fit, preset, labels = preset.axes} = model;
   const ink = '#203632', muted = '#586967';
   function label(text, x, y, align = 'center', style = '12px Arial', color = muted, max = width) {
     g.fillStyle = color;
@@ -87,11 +87,11 @@ function plot(canvas, width, height, density, model, residual, highlight = -1, h
   }
   line(left, bottom, right, bottom, '#a6b8b2');
   line(left, top, left, bottom, '#a6b8b2');
-  label(x.title(preset.axes[0]), (left+right)/2, height - 7, 'center', 'bold 13px Arial', ink, right-left+28);
+  label(x.title(labels[0]), (left+right)/2, height - 7, 'center', 'bold 13px Arial', ink, right-left+28);
   g.save();
   g.translate(14, (top + bottom)/2);
   g.rotate(-Math.PI/2);
-  label(y.title((residual ? 'Residual · ' : '') + preset.axes[1]), 0, 0, 'center', 'bold 13px Arial', ink, bottom-top+14);
+  label(y.title((residual ? 'Residual · ' : '') + labels[1]), 0, 0, 'center', 'bold 13px Arial', ink, bottom-top+14);
   g.restore();
   g.save();
   g.beginPath();

@@ -36,6 +36,12 @@
         <input id="cycleCount" type="number" min="1" step="1" value="10" inputmode="numeric" aria-describedby="cycleHelp">
         <span id="cycleHelp">Enter total time for 10 complete oscillations.</span>
       </div>
+      <div id="customLabels" class="custom-labels" hidden>
+        <strong>Custom labels (optional)</strong>
+        <label for="xLabel">Horizontal <input id="xLabel" maxlength="80" placeholder="x"></label>
+        <label for="yLabel">Vertical <input id="yLabel" maxlength="80" placeholder="y"></label>
+        <span>Use names and units, for example “Time (s)”.</span>
+      </div>
       <table id="printRows"></table>
       <div class="tablebox">
         <table><thead><tr><th scope="col">#</th><th scope="col" id="c0"></th><th scope="col" id="c1"></th><th scope="col"><span class="visually-hidden">Remove row</span></th></tr></thead><tbody id="rows"></tbody></table>

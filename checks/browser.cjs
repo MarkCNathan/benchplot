@@ -177,6 +177,28 @@ async function check(context, file) {
   await app.click('#fit');
   assert.equal(await app.isVisible('#roundoff'), false);
   await app.selectOption('#experiment','linear');
+  await app.fill('#xLabel', 'Time (s)');
+  await app.fill('#yLabel', 'Distance (cm)');
+  assert.equal(await app.locator('#c0').innerText(), 'Time (s)');
+  assert.equal(await app.locator('#c1').innerText(), 'Distance (cm)');
+  assert.match(await app.getAttribute('#chart', 'aria-label'), /Distance \(cm\) against Time \(s\)/);
+  const [labelCsv] = await Promise.all([app.waitForEvent('download'), app.click('#csv')]);
+  assert.match(readFileSync(await labelCsv.path(), 'utf8'), /"Time \(s\)"/);
+  await app.selectOption('#experiment','ohm');
+  await app.selectOption('#experiment','linear');
+  assert.equal(await app.inputValue('#xLabel'), 'Time (s)');
+  assert.equal(await app.inputValue('#yLabel'), 'Distance (cm)');
+  await app.fill('#xLabel', '=1+2');
+  await app.fill('#yLabel', 'Length, "cm"');
+  const [literalCsv] = await Promise.all([app.waitForEvent('download'), app.click('#csv')]);
+  assert.ok(readFileSync(await literalCsv.path(), 'utf8').includes('"Input · =1+2","Length, ""cm"""'));
+  await report(app, async () => {
+    assert.ok((await app.innerText('#printRows caption')).includes('Length, "cm"'));
+  });
+  await app.fill('#xLabel', '');
+  await app.fill('#yLabel', '');
+  assert.equal(await app.innerText('#c0'), 'x');
+  assert.equal(await app.innerText('#c1'), 'y');
   // Simulate two spreadsheet cells per row; no actual clipboard is required.
   const oldRows = await app.locator('#rows input').evaluateAll(inputs => inputs.map(input => input.value));
   const oldSlope = await text('#slope');
