@@ -79,6 +79,7 @@ Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [co
 
 - **Accessibility** · [Check whether a screen reader distinguishes two readings on the same dot](https://github.com/MarkCNathan/benchplot/issues/25). Try four simulated points and tell us what you hear.
 - **Physics** · [How precise is a perfect pendulum fit?](https://github.com/MarkCNathan/benchplot/issues/26) Compare timing 10 and 20 swings with a stopwatch. [Start with a calculator and a short reply](CONTRIBUTING.md#check-a-pendulum-reading).
+- **JavaScript** · [Help a student find the right line in pasted data](https://github.com/MarkCNathan/benchplot/issues/27). Reproduce the error with three lines and test the parser with `node --test tests/core.test.js`.
 - **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
 
 ## Develop
