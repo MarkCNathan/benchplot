@@ -327,6 +327,34 @@ async function check(context, file) {
   await checkTableKeyboard(app);
 }
 
+async function checkPlotDownloads(context, file) {
+  const page = await context.newPage();
+  await page.goto(pathToFileURL(file).href);
+  await page.selectOption('#experiment', 'linear');
+  await page.click('#paste');
+  await page.fill('#bulk', '1, 2\n2, 3\n3, 5');
+  await page.click('#pasteform .primary');
+  assert.equal(await page.innerText('#slope'), '1.5');
+  const save = async (button, name) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+    assert.equal(file.suggestedFilename(), 'benchplot-linear-user' + name);
+    return readFileSync(await file.path());
+  };
+  const fit = await save('#png', '-fit.png');
+  await page.click('#residual');
+  const residuals = await save('#png', '-residuals.png');
+  for (const png of [fit, residuals]) {
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(png.readUInt32BE(16), 1840);
+    assert.equal(png.readUInt32BE(20), 1120);
+  }
+  assert.ok(!fit.equals(residuals), 'The two views must give different graphs');
+  const csv = await save('#csv', '.csv');
+  const rows = csv.toString().trim().split('\r\n').slice(1);
+  assert.deepEqual(rows.map(row => Math.sign(Number(row.split(',')[6]))), [1, -1, 1]);
+  await page.close();
+}
+
 async function main() {
   const browser = await chromium.launch(process.env.CHROME_PATH
     ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'});
@@ -379,6 +407,7 @@ async function main() {
     await exact.close();
     assert.equal(await voltage.inputValue(), '4.75');
     await notebook.close();
+    await checkPlotDownloads(context, file);
     await check(context, file);
     assert.deepEqual(errors, []);
     console.log('Passed offline navigation, point inspection, CSV, print, 500 rows and narrow screens.');

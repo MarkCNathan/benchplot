@@ -26,13 +26,13 @@ Now change the middle time from 20 to 21 seconds. The line still looks convincin
 
 For a 15-minute class, try the [offline practice kits](docs/classroom/README.md) or start on paper with the [student worksheet](docs/classroom/timing-student.pdf). The [teacher key](docs/classroom/timing-teacher.pdf) includes the completed residual plot. A [text version](docs/classroom/README.md#student-activity) works without printing.
 
-## Same spring, different answer?
+## Three lab examples
 
 [Try the warming resistor example](docs/examples/resistor-heating.md). Can a nearly straight graph hide a change in resistance from 100.2 Ω to 108 Ω?
 
 [Compare two voltmeters](https://markcnathan.github.io/benchplot/#rc=ideal). Open the [offset meter](https://markcnathan.github.io/benchplot/#rc=offset) in a second tab. Both meters observe the same capacitor. Why does one suggest a longer discharge time? [Check the readings and explanation](docs/examples/rc-discharge-offset.md).
 
-[Move the ruler in the two-minute spring lab](https://markcnathan.github.io/benchplot/labs/spring.html). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. For the copied readings, use the [v0.4.0 notebook release](https://github.com/MarkCNathan/benchplot/releases/tag/v0.4.0). The hosted spring activity is a separate page.
+[Move the ruler in the two-minute spring lab](https://markcnathan.github.io/benchplot/labs/spring.html). A student sets the ruler to zero with a 50 g hanger attached. Does the force also start at zero? Compare the two fits, then change only the reference point. [Check the arithmetic](docs/examples/spring-hanger-offset.md) or open [the standalone activity](labs/spring.html) from an extracted source checkout. Paste your copied readings into the [latest notebook](https://github.com/MarkCNathan/benchplot/releases/latest/download/Benchplot.html).
 
 ## Experiments
 
@@ -65,13 +65,13 @@ Each time the dialog opens, the option starts off. In the default mode, `1,2` is
 
 **Custom linear fit** accepts optional axis labels such as Time (s) and Distance (cm). These labels travel with the graph, printout and CSV. They do not convert your readings. CSV headers starting with `=`, `+`, `-` or `@` get an “Input · ” prefix so spreadsheets treat them as text.
 
-**Save PNG** exports the displayed graph. **Export CSV** includes raw pairs, the pendulum oscillation count when applicable, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
+**Save PNG** exports the displayed graph. Switch views and save twice to get both `-fit.png` and `-residuals.png`. **Export CSV** includes raw pairs, the pendulum oscillation count when applicable, transformed coordinates, predictions and residuals. Paste the two raw columns without the header to reimport. **Print / PDF** includes the displayed graph, the intercept choice and a table of readings with fitted values and signed residuals.
 
 For closely spaced timestamps or other large starting values, an axis can show differences. A tick of 2 on an axis labelled **x − 1700000000** means x = 1700000002. Point details and the fit still use the original coordinates.
 
 ## How to interpret a fit
 
-The default is unweighted ordinary least squares with a free intercept. A zero intercept can bias the slope when the instrument has an offset. Inspect the residuals before interpreting a high R². See [the calculations and limitations](docs/methods.md). For a worked case, see [how a voltage offset affects an RC discharge](docs/examples/rc-discharge-offset.md).
+The default is unweighted ordinary least squares with a free intercept. A zero intercept can bias the slope when the instrument has an offset. [Check three residuals by hand](docs/reading-residuals.md) before interpreting a high R². The [glossary](docs/glossary.md) introduces the terms and the [methods](docs/methods.md) explain the calculations and limitations.
 
 ## Help improve Benchplot
 
@@ -79,8 +79,7 @@ Check the [open issues](https://github.com/MarkCNathan/benchplot/issues) and [co
 
 - **Accessibility** · [Check whether a screen reader distinguishes two readings on the same dot](https://github.com/MarkCNathan/benchplot/issues/25). Try four simulated points and tell us what you hear.
 - **Physics** · [How precise is a perfect pendulum fit?](https://github.com/MarkCNathan/benchplot/issues/26) Compare timing 10 and 20 swings with a stopwatch. [Start with a calculator and a short reply](CONTRIBUTING.md#check-a-pendulum-reading).
-- **JavaScript** · [Help a student find the right line in pasted data](https://github.com/MarkCNathan/benchplot/issues/27). Reproduce the error with three lines and test the parser with `node --test tests/core.test.js`.
-- **Testing** · [Report an unexpected result](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md) with anonymous readings, units and the result you expected.
+- **Testing** · Try the [decimal-comma example](#copying-from-a-spreadsheet-with-decimal-commas) in your spreadsheet. If the slope differs, [report the steps](SUPPORT.md) with the app, units and simulated readings.
 
 ## Develop
 

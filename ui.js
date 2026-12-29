@@ -314,11 +314,14 @@ function inspect(e) {
   }
   draw();
 }
-function download(blob, ext) {
+function exportName(suffix) {
+  return 'benchplot-' + preset.id + '-' + draft.source + suffix;
+}
+function download(blob, name) {
   if (!blob) { $('message').textContent = 'Export failed. Try Print / PDF.'; return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'benchplot-' + preset.id + '-' + draft.source + '.' + ext;
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
@@ -332,14 +335,16 @@ $('csv').onclick = () => {
   const rows = [['Row', ...columns,...extra,'x · '+model.labels[0],'y · '+model.labels[1],'Fitted '+model.labels[1],'Residual · '+model.labels[1],'Data source','Fit']];
   points.forEach((p,i) => rows.push([p.row,...p.raw,...(preset.id === 'pendulum' ? [Number(draft.cycleCount)] : []),p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
   const csv = rows.map(r => r.map(v => typeof v === 'number' ? String(v) : '"' + v.replaceAll('"','""') + '"').join(',')).join('\r\n');
-  download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),'csv');
+  download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),exportName('.csv'));
 };
 $('png').onclick = () => {
   const out = document.createElement('canvas');
   const {fit} = model;
+  // Encoding can finish after the user has switched view or experiment.
+  const name = exportName(draft.residual ? '-residuals.png' : '-fit.png');
   out.dataset.caption = [sourceLabel(),fitLabel(),'Slope = ' + fmt(fit.slope),'Intercept = ' + fmt(fit.intercept),$('r2label').textContent + ' = ' + fmt(fit.r2)].join('   ·   ');
   plot(out,920,560,2,model,draft.residual,-1,preset.name + '  /  ' + $('charttitle').textContent);
-  out.toBlob(b => download(b, 'png'));
+  out.toBlob(b => download(b, name));
 };
 $('experiment').onchange = selectExperiment;
 for (const [id, axis] of [['xLabel','x'],['yLabel','y']]) $(id).oninput = e => {
