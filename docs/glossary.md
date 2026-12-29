@@ -23,12 +23,12 @@ A point far from the pattern shown by the other readings. Check the original mea
 A value estimated from the fitted line for a chosen input. Predictions outside the measured range need extra caution.
 
 **Residual**
-For one point, the residual is the measured y value minus the value the fitted line predicts at that x, written as y minus y hat. A positive residual means the point sits above the line, and a negative residual means it sits below the line. Plotting residuals against x helps show whether the misses look random or follow a pattern.
+For one point, the residual is the plotted y value minus the value the fitted line predicts at that x, written as y minus y hat. It uses the plotted, transformed y, not the raw reading, when a transform is applied. A positive residual means the point sits above the line, and a negative residual means it sits below the line. Plotting residuals against x helps show whether the misses look random or follow a pattern.
 
 **R squared**
-A summary of how much of the variation in y the fitted line explains, measured against the variation around the mean of y. In other words it compares the sum of squared residuals with the sum of squared differences from the mean y value. A value near 1 means the line explains most of that variation, but it does not by itself prove that the model is physically correct.
+A summary of how much of the variation in the plotted y values the fitted line explains, measured against the variation around the mean of those y values. In other words it compares the sum of squared residuals with the sum of squared differences from the mean y. A value near 1 means the line explains most of that variation, but it does not by itself prove that the model is physically correct.
 
-Two edge cases are worth knowing. If a line fits worse than simply predicting the mean of y every time, the usual calculation would give a negative R squared. benchplot does not show a negative value in that case, it reports zero instead, so a displayed zero can mean no better than the mean, or worse. If every y value is the same, there is no variation around the mean to explain, so R squared is undefined rather than zero or one.
+Two edge cases are worth knowing. Because the comparison is against the mean, this centred R squared can be negative for a fit that is forced through zero and does worse than predicting the mean. And if every plotted y value is the same, there is no variation around the mean to explain, so R squared is undefined rather than zero or one.
 
 **Slope**
 The gradient of the fitted line. In many experiments the slope is linked to a constant or parameter that the experiment is trying to measure.
