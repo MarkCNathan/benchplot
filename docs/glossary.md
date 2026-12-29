@@ -1,6 +1,6 @@
 # Glossary
 
-This glossary explains the plotting and fitting terms used in benchplot. It is written for students who are using the tool to check a relationship between measured quantities.
+This glossary explains the plotting and fitting terms used in benchplot. It is written for students who are meeting these ideas in the lab for the first time.
 
 ## Terms
 
@@ -23,10 +23,12 @@ A point far from the pattern shown by the other readings. Check the original mea
 A value estimated from the fitted line for a chosen input. Predictions outside the measured range need extra caution.
 
 **Residual**
-The difference between a measured value and the value predicted by the fit. Residuals help show whether errors look random or follow a pattern.
+For one point, the residual is the measured y value minus the value the fitted line predicts at that x, written as y minus y hat. A positive residual means the point sits above the line, and a negative residual means it sits below the line. Plotting residuals against x helps show whether the misses look random or follow a pattern.
 
 **R squared**
-A summary of how much variation the fitted line explains. A high value does not by itself prove that the model is physically correct.
+A summary of how much of the variation in y the fitted line explains, measured against the variation around the mean of y. In other words it compares the sum of squared residuals with the sum of squared differences from the mean y value. A value near 1 means the line explains most of that variation, but it does not by itself prove that the model is physically correct.
+
+Two edge cases are worth knowing. If a line fits worse than simply predicting the mean of y every time, the usual calculation would give a negative R squared. benchplot does not show a negative value in that case, it reports zero instead, so a displayed zero can mean no better than the mean, or worse. If every y value is the same, there is no variation around the mean to explain, so R squared is undefined rather than zero or one.
 
 **Slope**
 The gradient of the fitted line. In many experiments the slope is linked to a constant or parameter that the experiment is trying to measure.
@@ -36,6 +38,10 @@ A value calculated from a reading for plotting, such as a reciprocal, square, sq
 
 **Uncertainty**
 An estimate of how much a reading or result may differ from the true value. Record units and uncertainty alongside readings where possible.
+
+## A short checked example
+
+Take the three points (1, 2), (2, 3) and (3, 5). The least squares line is y = 1.5x + 0.33, to two decimal places. The line predicts 1.83, 3.33 and 4.83 at those x values, so the residuals are about +0.17, -0.33 and +0.17. The middle point sits below the line, which is why its residual is negative. The mean of the y values is 3.33, and comparing the squared residuals with the squared differences from that mean gives an R squared of about 0.96.
 
 ## Reading a fit
 
