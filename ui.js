@@ -261,7 +261,10 @@ function updateInspector(focusingSlider = false) {
     const value = key === 'residual' ? signed(n) : coordinate(key,n);
     $(key+'label').textContent = label;
     $(key+'value').textContent = value;
-    summary.push(label + ' ' + value);
+    // A screen reader can skip the residual's sign when punctuation is off.
+    const reading = key === 'residual'
+      ? value.replace(/^\+/, 'plus ').replace(/^-/, 'minus ') : value;
+    summary.push(label + ' ' + reading);
   }
   const description = summary.join(', ');
   slider.setAttribute('aria-valuetext',description);
