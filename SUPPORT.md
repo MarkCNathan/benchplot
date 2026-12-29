@@ -1,29 +1,17 @@
 # Support
 
-Thanks for using benchplot. This guide explains where to ask for help and what to include so a problem can be reproduced.
+Thanks for using benchplot. This page is just a signpost, so you can get to the right form quickly.
 
-## Before opening an issue
+## Something looks wrong in the lab
 
-- Read the README and the documentation in the docs folder.
-- Check open and closed issues for a matching report.
-- Confirm the behaviour with the current main branch.
+Please use the [lab observation form](https://github.com/MarkCNathan/benchplot/issues/new?template=observation.md). It already asks for your browser and the benchplot version, so there is no need to repeat those here.
 
-## Reporting a problem
+If you know which downloaded classroom copy you are using, note its version in the form. A screenshot or any console errors are welcome if you have them, but they are optional.
 
-Open a GitHub issue and include:
+## Before you report
 
-- The benchplot version or commit.
-- Your browser and operating system.
-- The chart, experiment, or input data involved. A small sample that shows the problem is ideal.
-- The steps you took, the expected result, and the actual result.
-- A screenshot and any browser console errors, if the chart rendered incorrectly.
+It helps to check the [README](README.md) first, and to have a quick look through open and closed issues in case someone has already reported the same thing.
 
-Please remove personal or private data from sample input before attaching it.
+## Feature requests and fixes
 
-## Feature requests
-
-Open an issue that describes the comparison or chart you want to produce, an example of the input, and how the result should be presented.
-
-## Contributing a fix
-
-See CONTRIBUTING.md for the development and test conventions before opening a pull request.
+Open an issue describing the chart or comparison you would like to make, with an example of the input if you can. If you would like to contribute a fix, see [CONTRIBUTING.md](CONTRIBUTING.md) for the development and test conventions.
