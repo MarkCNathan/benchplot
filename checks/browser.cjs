@@ -183,7 +183,7 @@ async function check(context, file) {
   assert.equal(await app.locator('#c1').innerText(), 'Distance (cm)');
   assert.match(await app.getAttribute('#chart', 'aria-label'), /Distance \(cm\) against Time \(s\)/);
   const [labelCsv] = await Promise.all([app.waitForEvent('download'), app.click('#csv')]);
-  assert.match(readFileSync(await labelCsv.path(), 'utf8'), /"Time \(s)"/);
+  assert.match(readFileSync(await labelCsv.path(), 'utf8'), /"Time \(s\)"/);
   await app.selectOption('#experiment','ohm');
   await app.selectOption('#experiment','linear');
   assert.equal(await app.inputValue('#xLabel'), 'Time (s)');
