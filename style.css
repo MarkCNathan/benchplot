@@ -58,18 +58,18 @@ h2{font-size:18px;letter-spacing:-.5px}
 .cycle-control label{font-weight:650;color:var(--fg)}
 .cycle-control input{width:82px;border:1px solid #93a5a2;border-radius:6px;padding:5px 7px;font:14px var(--mono);background:white}
 .cycle-control span{font-size:12px}
-.custom-labels{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.custom-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .custom-labels[hidden]{display:none}
-.custom-labels strong{color:var(--fg)}
-.custom-labels label{display:flex;align-items:center;gap:5px}
+.custom-labels strong{grid-column:1/-1;color:var(--fg)}
+.custom-labels label{display:grid;min-width:0;align-items:center;gap:5px}
 .custom-labels input{min-width:0;width:100%;border:1px solid #93a5a2;border-radius:6px;padding:5px 7px;font-size:14px;background:white}
-.custom-labels span{grid-column:2/-1;font-size:12px}
+.custom-labels span{grid-column:1/-1;font-size:12px}
 #skipRows{position:absolute;left:12px;background:white;color:var(--accent)}
 .rowactions:focus{outline-offset:-4px}
 /* Keep a keyboard-focused row below the sticky headings, even when they wrap. */
 .tablebox{max-height:410px;overflow:auto;scroll-padding-block-start:5rem}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
-th{font-size:14px;padding:12px 0;color:var(--muted);position:sticky;top:0;background:#f7f9f7;z-index:1}
+th{overflow-wrap:anywhere;font-size:14px;padding:12px 0;color:var(--muted);position:sticky;top:0;background:#f7f9f7;z-index:1}
 th,td{border-bottom:1px solid #e8ece9}
 td{padding:0}
 td:first-child,th:first-child{width:41px;color:var(--muted);font:12px var(--mono)}
@@ -132,6 +132,7 @@ nav, .bar,.below,.head{gap:4px}button,.below{font-size:14px}nav button,.primary{
 @media(max-width:370px){.badge{display:none}nav button,.primary{padding:8px 6px}.below,.rowactions{flex-wrap:wrap}}
 #printChart,#printFit,#printRows{display:none}
 @media print{
+.custom-labels{display:none}
 #rcCompare{display:none}
 @page{margin:12mm}
 body{background:white;font-size:12px}.bar{height:45px}main,.bar{width:100%}

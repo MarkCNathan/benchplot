@@ -188,6 +188,17 @@ async function check(context, file) {
   await app.selectOption('#experiment','linear');
   assert.equal(await app.inputValue('#xLabel'), 'Time (s)');
   assert.equal(await app.inputValue('#yLabel'), 'Distance (cm)');
+  await app.fill('#xLabel', '=1+2');
+  await app.fill('#yLabel', 'Length, "cm"');
+  const [literalCsv] = await Promise.all([app.waitForEvent('download'), app.click('#csv')]);
+  assert.ok(readFileSync(await literalCsv.path(), 'utf8').includes('"Input · =1+2","Length, ""cm"""'));
+  await report(app, async () => {
+    assert.ok((await app.innerText('#printRows caption')).includes('Length, "cm"'));
+  });
+  await app.fill('#xLabel', '');
+  await app.fill('#yLabel', '');
+  assert.equal(await app.innerText('#c0'), 'x');
+  assert.equal(await app.innerText('#c1'), 'y');
   // Simulate two spreadsheet cells per row; no actual clipboard is required.
   const oldRows = await app.locator('#rows input').evaluateAll(inputs => inputs.map(input => input.value));
   const oldSlope = await text('#slope');

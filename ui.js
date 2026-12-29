@@ -323,7 +323,9 @@ function download(blob, ext) {
 $('csv').onclick = () => {
   const {points,fit} = model;
   const extra = preset.id === 'pendulum' ? ['Oscillations timed'] : [];
-  const rows = [['Row', ...readingColumns(),...extra,'x · '+model.labels[0],'y · '+model.labels[1],'Fitted '+model.labels[1],'Residual · '+model.labels[1],'Data source','Fit']];
+  // CSV quoting alone doesn't prevent a spreadsheet from evaluating a header.
+  const columns = readingColumns().map(label => /^[=+@-]/.test(label) ? 'Input · ' + label : label);
+  const rows = [['Row', ...columns,...extra,'x · '+model.labels[0],'y · '+model.labels[1],'Fitted '+model.labels[1],'Residual · '+model.labels[1],'Data source','Fit']];
   points.forEach((p,i) => rows.push([p.row,...p.raw,...(preset.id === 'pendulum' ? [Number(draft.cycleCount)] : []),p.x,p.y,fit.predict(p.x),fit.residuals[i],sourceLabel(),fitLabel()]));
   const csv = rows.map(r => r.map(v => typeof v === 'number' ? String(v) : '"' + v.replaceAll('"','""') + '"').join(',')).join('\r\n');
   download(new Blob(['\ufeff'+csv+'\r\n'],{type:'text/csv;charset=utf-8'}),'csv');
@@ -422,7 +424,7 @@ window.onbeforeprint = () => {
   table.replaceChildren();
   const {points, fit} = model;
   const caption = table.createCaption();
-  caption.textContent = 'Fitted values and residuals refer to ' + preset.axes[1] + '. Results are rounded for display.';
+  caption.textContent = 'Fitted values and residuals refer to ' + model.labels[1] + '. Results are rounded for display.';
   if (preset.id === 'pendulum') caption.textContent += ' Period = total time / ' + draft.cycleCount + ' oscillations.';
   if (fit.nearRoundoff && !draft.residual) caption.textContent += ' Tiny residuals may reflect numerical rounding.';
   const head = table.createTHead().insertRow();
