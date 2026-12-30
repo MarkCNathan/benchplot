@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {parse, readings, examples, fit, derive, transforms} = require('../core.js');
+const {parse, sourceLines, readings, examples, fit, derive, transforms} = require('../core.js');
 const presets = require('../experiments.js');
 const preset = id => presets.find(p => p.id === id);
 const linear = preset('linear');
@@ -179,6 +179,16 @@ test('paste reports the original line after blank or whitespace-only lines', () 
 });
 test('paste counts each Windows line ending once, including blank lines', () => {
   assert.throws(() => parse('\r\n1 2\r\n\r\n3 bad'), /Check line 4\./);
+});
+test('measurement errors from pasted rows retain their source line numbers', () => {
+  const text = '25 10\r\n\r\n100 -20';
+  const rows = parse(text);
+  assert.deepEqual(sourceLines(text), [1, 3]);
+  assert.throws(() => readings(preset('pendulum'), rows, {}, sourceLines(text)), /Row 3 · 10 swings \(s\) must be positive\./);
+  assert.deepEqual(parse('25 10\n\n100 20'), [['25', '10'], ['100', '20']]);
+  const commaText = '25,0\t10,0\r\n\r\n100,0\t-20,0';
+  assert.deepEqual(sourceLines(commaText, true), [1, 3]);
+  assert.throws(() => readings(preset('pendulum'), parse(commaText, true), {}, sourceLines(commaText, true)), /Row 3 · 10 swings \(s\) must be positive\./);
 });
 test('blank lines contribute neither readings nor rows toward the paste limit', () => {
   assert.deepEqual(parse('\n1 2\n   \n3,4\n'), [['1','2'],['3','4']]);
