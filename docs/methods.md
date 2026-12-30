@@ -25,6 +25,20 @@ A positive residual is above the line. A systematic curve suggests checking the 
 
 Benchplot calculates the means using differences from a reference reading. This keeps a flat series exactly flat in a free fit. For example, an RC trace of 1.4 V at 0.1, 0.2 and 0.3 s has zero slope after the logarithm. It gives no finite time constant. A tiny nonzero slope can still give a very large estimate, so check the voltage change against the resolution of the meter.
 
+A changing voltage can also give zero slope. Try this simulated trace in **RC discharge**. Time is in seconds and voltage in volts.
+
+~~~text
+0 1.2
+1 1.1
+2 1.0
+3 1.1
+4 1.2
+~~~
+
+The mean time is 2 s. The first and last voltages have the same logarithm, and their time offsets are −2 s and +2 s. Their contributions to the slope cancel. The inner pair cancels too, and the middle reading has zero time offset. The residuals still show a dip. Reversing the rows gives the same zero slope and no finite time constant.
+
+When the sum of cross-products is very small compared with the variation on both axes, Benchplot recalculates the slope using integer arithmetic on the shortest decimal representations of the transformed coordinates. This avoids turning a rounding error into a large time constant. A near-cancellation triggers a second calculation without setting a minimum detectable slope. Transforms such as the logarithm still use browser floating-point arithmetic.
+
 ## Very small residuals
 
 An autoscaled graph can magnify arithmetic roundoff. For example, a 100 Ω resistor with simulated currents of 0, 10, 20 and 30 mA and voltages of 0, 1, 2 and 3 V may show residuals around 10⁻¹⁶ V. Those values alone give no evidence of a changing resistance.

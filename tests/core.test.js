@@ -108,6 +108,41 @@ test('a real tiny negative slope still yields an RC time constant', () => {
   const result = compute('rc', [[0, 1], [1e20, Math.exp(-1)], [2e20, Math.exp(-2)]]);
   near(result.value / 1e20, 1);
 });
+test('symmetric non-flat voltages have no net decay, regardless of row order', () => {
+  const rc = preset('rc');
+  for (const rows of [
+    [[0, 5], [0.1, 4.99], [0.2, 5]],
+    [[0.1, 5], [0.2, 4.99], [0.3, 5]],
+    [[100.1, 5], [100.2, 4.99], [100.3, 5]],
+    [[1700000000, 5], [1700000000.1, 4.99], [1700000000.2, 5]],
+    [[5.00e21, 4.617], [5.01e21, 2.558], [5.02e21, 4.617]],
+    [[0, 1.2], [1, 1.1], [2, 1], [3, 1.1], [4, 1.2]]
+  ]) {
+    for (let i = 0; i < rows.length; i++) {
+      const rotated = rows.slice(i).concat(rows.slice(0, i));
+      for (const order of [rotated, [...rotated].reverse()]) {
+        const f = fit(readings(rc, order));
+        assert.equal(f.slope, 0);
+        assert.equal(f.r2, 0);
+        assert.ok(f.se > 0);
+        assert.equal(derive(rc, f), null);
+      }
+    }
+  }
+});
+test('a small imbalance after cancellation still contributes to the slope', () => {
+  // For these x values the free slope is (y3 − y1) / 2.
+  for (const values of [[1, 0, 1.0000000000000002], [1.0000000000000002, 0, 1]]) {
+    const rows = values.map((y,i) => [i - 1, y]);
+    const sign = values[2] > values[0] ? 1 : -1;
+    for (const origin of [false, true]) {
+      for (const order of [rows, [...rows].reverse()]) {
+        const f = fit(readings(linear, order), origin);
+        near(f.slope * 1e16, sign, 1e-12);
+      }
+    }
+  }
+});
 test('a rounding warning preserves small residuals and depends on the scale of y', () => {
   const rows = [[0,0],[10,1],[20,2],[30,3]];
   const ohm = fit(readings(preset('ohm'), rows));

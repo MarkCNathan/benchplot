@@ -327,6 +327,29 @@ async function check(context, file) {
   await checkTableKeyboard(app);
 }
 
+async function checkZeroDecay(context, file) {
+  const page = await context.newPage();
+  await page.goto(pathToFileURL(file).href);
+  await page.selectOption('#experiment', 'rc');
+  const rows = ['0 1.2', '1 1.1', '2 1.0', '3 1.1', '4 1.2'];
+  for (const order of [rows, [...rows].reverse()]) {
+    await page.click('#paste');
+    await page.fill('#bulk', order.join('\n'));
+    await page.click('#pasteform .primary');
+    assert.equal(await page.innerText('#slope'), '0');
+    assert.equal(await page.innerText('#value'), '—');
+    assert.match(await page.innerText('#message'), /no finite time constant/i);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#csv')]);
+    const points = readFileSync(await download.path(), 'utf8').trim().split('\r\n').slice(1);
+    assert.equal(points.length, rows.length);
+    const fitted = points.map(row => Number(row.split(',')[5]));
+    assert.ok(fitted.every(value => value === fitted[0] && value > 0));
+    const residuals = points.map(row => Number(row.split(',')[6]));
+    assert.ok(residuals[0] > 0 && residuals[2] < 0 && residuals[4] === residuals[0]);
+  }
+  await page.close();
+}
+
 async function checkPlotDownloads(context, file) {
   const page = await context.newPage();
   await page.goto(pathToFileURL(file).href);
@@ -407,6 +430,7 @@ async function main() {
     await exact.close();
     assert.equal(await voltage.inputValue(), '4.75');
     await notebook.close();
+    await checkZeroDecay(context, file);
     await checkPlotDownloads(context, file);
     await check(context, file);
     assert.deepEqual(errors, []);

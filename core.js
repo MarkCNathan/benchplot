@@ -84,6 +84,29 @@ const Benchplot = (() => {
     });
   }
 
+  // When opposing terms nearly cancel, compute the slope from the shortest
+  // round-tripping decimals of the transformed readings. A shared scale of
+  // 10^46 covers 17 significant digits down to the 10^-30 input limit. It
+  // cancels in the ratio. Even at 10^30 and 500 rows the sums of products
+  // and their multiples by n fit in a finite Number for the final division.
+  function decimalSlope(points, origin) {
+    function units(value) {
+      const [mantissa, exponent] = value.toExponential().split('e');
+      const [whole, fraction = ''] = mantissa.split('.');
+      return BigInt(whole + fraction) * 10n ** BigInt(46 + Number(exponent) - fraction.length);
+    }
+    let sx = 0n, sy = 0n, xx = 0n, xy = 0n;
+    for (const point of points) {
+      const x = units(point.x), y = units(point.y);
+      sx += x;
+      sy += y;
+      xx += x * x;
+      xy += x * y;
+    }
+    const n = BigInt(points.length);
+    return origin ? Number(xy) / Number(xx) : Number(n * xy - sx * sy) / Number(n * xx - sx * sx);
+  }
+
   function fit(points, origin = false) {
     const n = points.length;
     if (n < 2) throw Error('Enter at least two complete rows to see a fit.');
@@ -96,15 +119,27 @@ const Benchplot = (() => {
       return {ref, offset, delta: v => (v - ref) - offset};
     }
     const X = center('x'), Y = center('y');
-    let xx = 0, xy = 0, total = 0;
+    let xx = 0, xy = 0, rawXX = 0, rawYY = 0, total = 0;
     for (const {x,y} of points) {
       const dx = origin ? x : X.delta(x);
       const dy = Y.delta(y);
       xx += dx ** 2;
       xy += dx * (origin ? y : dy);
+      rawXX += x ** 2;
+      rawYY += y ** 2;
       total += dy ** 2;
     }
-    const slope = xy / xx;
+    // Use cancellation as a reason to recalculate, never as a cutoff for a
+    // small slope. A slow discharge can have strong correlation at any scale.
+    let slope = xy / xx;
+    const tolerance = (n + 4) * Number.EPSILON;
+    if ((origin || (total > 0 && n > 2)) && Math.abs(xy) <= tolerance * Math.sqrt(rawXX * rawYY)) {
+      const checked = decimalSlope(points, origin);
+      // A large timestamp can introduce rounding before centring. Correct
+      // exact decimal cancellations there too, but keep well-resolved slopes
+      // based on the original offsets rather than reinterpreting their units.
+      if (checked === 0 || origin || Math.abs(xy) <= tolerance * Math.sqrt(xx * total)) slope = checked;
+    }
     const intercept = origin ? 0 : (Y.ref - slope * X.ref) + (Y.offset - slope * X.offset);
     const predict = origin ? x => slope * x : x => Y.ref + (Y.offset + slope * X.delta(x));
     const residuals = points.map(({x, y}) =>
