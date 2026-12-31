@@ -375,8 +375,9 @@ $('decimalComma').onchange = clearImportError;
 $('pasteform').onsubmit = e => {
   e.preventDefault();
   try {
-    const rows = Benchplot.parse($('bulk').value, $('decimalComma').checked);
-    Benchplot.readings(preset, rows, readingOptions());
+    const decimalComma = $('decimalComma').checked;
+    const rows = Benchplot.parse($('bulk').value, decimalComma);
+    Benchplot.readings(preset, rows, readingOptions(), Benchplot.sourceLines($('bulk').value, decimalComma));
     replaceRows(rows,'user');
     $('importer').close();
     // A paste into a cell removes that cell when the new table is rendered.

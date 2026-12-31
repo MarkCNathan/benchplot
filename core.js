@@ -41,7 +41,12 @@ const Benchplot = (() => {
     });
   }
 
-  function readings(preset, rows, options = {}) {
+  function sourceLines(text, decimalComma = false) {
+    return text.replace(/^\uFEFF/, '').split(/\r\n?|\n/)
+      .flatMap((line, i) => (decimalComma ? (!line.trim() && !line.includes('\t')) : !line.trim()) ? [] : [i + 1]);
+  }
+
+  function readings(preset, rows, options = {}, sourceLineNumbers) {
     const cycleCount = options.cycleCount ?? 10;
     if (preset.id === 'pendulum' && (!Number.isSafeInteger(cycleCount) || cycleCount < 1)) {
       throw Error('Enter a positive whole number of oscillations.');
@@ -55,7 +60,7 @@ const Benchplot = (() => {
       const xy = cells.map((v, j) => {
         const column = preset.id === 'pendulum' && j === 1
           ? cycleCount + ' swings (s)' : preset.columns[j];
-        const label = 'Row ' + (i + 1) + ' · ' + column;
+        const label = 'Row ' + (sourceLineNumbers?.[i] ?? i + 1) + ' · ' + column;
         if (!number.test(v) || !Number.isFinite(+v) || (+v === 0 && /[1-9]/.test(v.split(/[eE]/)[0]))) throw Error(label + ' needs a number.');
         if (preset.positive[j] && +v <= 0) throw Error(label + ' must be positive.');
         const transform = preset.transform[j];
@@ -164,6 +169,6 @@ const Benchplot = (() => {
     const error = se === null ? null : Math.abs(preset.inverse ? value / slope : preset.factor) * se;
     return {value, error};
   }
-  return {parse, readings, examples, fit, derive, limit, transforms};
+  return {parse, sourceLines, readings, examples, fit, derive, limit, transforms};
 })();
 if (typeof module !== 'undefined') module.exports = Benchplot;
