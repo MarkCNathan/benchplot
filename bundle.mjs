@@ -10,8 +10,7 @@ function page(source) {
   const body = html.match(/<body>([\s\S]+?)<\/body>/)[1]
     .replace(/<script src="[^"]+"><\/script>/g, '')
     .replace('href="labs/timing.html"', 'href="#lesson"')
-    .replaceAll('href="../index.html"', 'href="#notebook"')
-    .replace(/<a [^>]+>Download offline<\/a>/, '');
+    .replaceAll('href="../index.html"', 'href="#notebook"');
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]
     .map(match => new URL(match[1], root));
   return {title, template:'<style>\n' + css + '</style>\n' + body.trim(), scripts};

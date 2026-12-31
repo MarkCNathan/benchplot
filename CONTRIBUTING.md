@@ -32,6 +32,7 @@ Share only material you have permission to publish under MIT. Remove identifiers
 - **experiments.js** holds the raw units, axis labels, conversions, sign constraints, formula, note and example for each experiment.
 - **core.js** handles parsing, transforms, regression and propagation. It uses the model Q = factor × slope or Q = factor / slope. The custom linear fit permits zero and negative slopes. Extend the model explicitly if a new experiment requires different physics.
 - **chart.js** draws the live and exported graphs. **ui.js** handles input, draft state and exports.
+- **lab-file.js** checks the format of saved experiments. Keep incomplete readings editable and recalculate results from the readings on open.
 - Keep the main page usable from a local file without a network connection. Add a known-answer test in **tests/** for a new calculation. Include a case that fails when the input units are wrong.
 - Run `node --test`. For UI changes, try a narrow screen, keyboard navigation, a bad input and the relevant export. Describe what you actually tested and any AI assistance. Never include credentials.
 
@@ -49,6 +50,7 @@ The browser checks run in GitHub Actions with a pinned `playwright-core` version
 npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.66.1
 node bundle.mjs
 node checks/browser.cjs
+node checks/lab-file.cjs Benchplot.html
 node checks/spring.cjs
 ```
 

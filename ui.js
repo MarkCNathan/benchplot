@@ -1,5 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
+$('downloadApp').hidden = !['http:', 'https:'].includes(location.protocol);
 const chart = $('chart');
 const drafts = new Map();
 let preset, draft, model, marks = [], highlight = -1, pending;
@@ -132,6 +133,7 @@ function addRow() {
 function replaceRows(rows, source) {
   draft.selectedRow = null;
   delete draft.meter;
+  delete draft.fromFile;
   draft.rows = rows;
   draft.source = source;
   showRows();
@@ -139,7 +141,8 @@ function replaceRows(rows, source) {
 }
 function requestReplace(sample) {
   pending = () => replaceRows(sample ? exampleRows() : [['',''],['',''],['','']], sample ? 'example' : 'user');
-  if (!['example','lesson'].includes(draft.source) && draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
+  if ((draft.fromFile || !['example','lesson'].includes(draft.source)) &&
+      draft.rows.some(pair => pair.some(s => s.trim()))) $('confirm').showModal();
   else pending();
 }
 function clearImportError() {
@@ -155,6 +158,7 @@ function openPaste(text = '') {
   $('bulk').focus();
 }
 function sourceLabel() {
+  if (draft.fromFile && draft.source === 'user') return 'Lab file';
   if (draft.source === 'example' && draft.meter) return draft.meter;
   return {example:'Simulated example',edited:'Edited example',lesson:'Simulated timing lab',user:'Your readings'}[draft.source];
 }
@@ -327,6 +331,113 @@ function download(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 15000);
 }
+
+// Opening a lab is deliberately separate from choosing a file. Dismissing
+// the preview or a late read completing after Escape must not change a table.
+let fileRequest = 0, preview = null;
+function labOptions() {
+  fileRequest++;
+  preview = null;
+  $('localLab').value = '';
+  $('fileTitle').textContent = 'Lab file';
+  $('fileCurrent').textContent = preset.name + ' · ' + draft.rows.length +
+    (draft.rows.length === 1 ? ' row' : ' rows') + ' · ' + fitLabel();
+  $('fileOptions').hidden = false;
+  $('filePreview').hidden = $('openLab').hidden = $('saveExisting').hidden = true;
+  $('fileStatus').textContent = $('fileError').textContent = '';
+  $('dismissFile').textContent = 'Close';
+}
+$('labFile').onclick = () => {
+  labOptions();
+  $('labFile').focus({preventScroll:true});
+  $('files').showModal();
+};
+$('files').onclose = () => {
+  if ($('files').open) return;
+  fileRequest++;
+  preview = null;
+  $('localLab').value = '';
+};
+function saveLab(target, data) {
+  $('fileError').textContent = $('fileStatus').textContent = '';
+  try {
+    const json = LabFile.write(target, data, experiments, Benchplot.limit);
+    download(new Blob([json], {type:'application/json'}), target.id + '.benchplot.json');
+    $('fileStatus').textContent = 'Download requested. Check your downloads before closing the tab.';
+  } catch (error) {
+    $('fileError').textContent = error.message;
+  }
+}
+$('saveLab').onclick = () => saveLab(preset, draft);
+$('saveExisting').onclick = () => {
+  if (preview) saveLab(preview.preset, drafts.get(preview.preset.id));
+};
+$('chooseLab').onclick = () => $('localLab').click();
+$('localLab').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  labOptions();
+  const request = fileRequest;
+  $('fileStatus').textContent = 'Reading file…';
+  try {
+    LabFile.checkLength(file.size);
+    let text;
+    try {
+      text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer());
+    } catch {
+      throw Error('Could not read this file as UTF-8 text. Try another saved lab file.');
+    }
+    if (request !== fileRequest || !$('files').open) return;
+    preview = LabFile.read(text, experiments, Benchplot.limit);
+    const {preset:target, draft:next} = preview;
+    const existing = drafts.get(target.id);
+    $('fileStatus').textContent = '';
+    $('fileTitle').textContent = 'Open this experiment?';
+    $('fileExperiment').textContent = target.name;
+    $('fileName').textContent = file.name;
+    const settings = [
+      next.rows.length + (next.rows.length === 1 ? ' row' : ' rows'),
+      next.origin ? 'through zero' : 'free intercept',
+      next.residual ? 'residuals' : 'linear fit'
+    ];
+    if (target.id === 'pendulum') settings.push(next.cycleCount ? next.cycleCount + ' swings' : 'no swing count');
+    if (target.id === 'linear') settings.push((next.labels.x || 'x') + ' → ' + (next.labels.y || 'y'));
+    if (next.source !== 'user') settings.push(next.source === 'edited' ? 'edited example' : 'simulated');
+    $('fileSettings').textContent = settings.join(' · ');
+    try {
+      const options = target.id === 'pendulum' ? {cycleCount:Number(next.cycleCount)} : {};
+      const points = Benchplot.readings(target, next.rows, options);
+      Benchplot.fit(points, next.origin);
+      $('fileCheck').textContent = points.length + ' complete readings. The fit will be recalculated.';
+    } catch (error) {
+      $('fileCheck').textContent = 'Unfinished experiment. ' + error.message + ' You can edit it after opening.';
+    }
+    $('fileWarning').textContent = existing
+      ? 'Opening this file replaces the ' + target.name + ' table and settings in this tab. You can download the current table first.'
+      : 'Other experiments in this tab will stay as they are.';
+    $('saveExisting').hidden = !existing;
+    $('fileOptions').hidden = true;
+    $('filePreview').hidden = $('openLab').hidden = false;
+    $('dismissFile').textContent = 'Cancel';
+    $('openLab').textContent = existing ? 'Replace table' : 'Open file';
+    $('fileTitle').focus();
+  } catch (error) {
+    if (request !== fileRequest || !$('files').open) return;
+    preview = null;
+    $('fileStatus').textContent = '';
+    $('fileError').textContent = error.message + ' Your work is unchanged.';
+    $('chooseLab').focus();
+  }
+};
+$('openLab').onclick = () => {
+  if (!preview || !$('files').open) return;
+  const {preset:target, draft:next} = preview;
+  drafts.set(target.id, next);
+  $('experiment').value = target.id;
+  $('files').close();
+  selectExperiment();
+  $('experiment').focus();
+};
 $('csv').onclick = () => {
   const {points,fit} = model;
   const extra = preset.id === 'pendulum' ? ['Oscillations timed'] : [];

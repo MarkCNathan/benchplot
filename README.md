@@ -46,6 +46,14 @@ For a 15-minute class, try the [offline practice kits](docs/classroom/README.md)
 
 Use two numeric columns without headings, up to 500 rows. The default accepts decimal points and separates columns at tabs, spaces, commas or semicolons. The example readings are simulated. Clear them before entering real measurements. Switching experiments preserves edits in the current tab. Reloading clears them.
 
+### Save an unfinished experiment
+
+1. Choose **Lab file → Save a copy**. Find the downloaded `.benchplot.json` file before closing the tab. Save each experiment separately.
+2. Open Benchplot again, even offline. Choose **Lab file → Choose file** and select your copy. Check the experiment, row count and settings in the preview. If you timed 20 swings, the count should still show 20.
+3. If that experiment already has a table, choose **Save existing table first** to keep a backup. Choose **Replace table** to continue or **Cancel** to keep working as before. Other experiments stay in place.
+
+Blank cells, trailing zeros, custom axis labels and fit settings survive the round trip. Benchplot recalculates the fit when the readings are complete. The file is plain text and stays on your device unless you share it. Each copy holds up to 500 rows and 2 MiB. For spreadsheet data, use **Paste data**.
+
 ### Copying from a spreadsheet with decimal commas
 
 Choose **Custom linear fit** and open **Paste data**. Check **Decimal commas (tab-separated cells)**. Copy both rows of this simulated example, keeping the tab between cells.

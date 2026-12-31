@@ -117,6 +117,15 @@ input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent)}
 dialog{width:min(475px,94%);border:1px solid var(--line);color:var(--fg);padding:26px;border-radius:16px}
 dialog::backdrop{background:#142a2a60}
 dialog p{margin:12px 0}
+#files{overflow-wrap:anywhere}
+#files hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+#files h3{margin:16px 0 0;font-size:18px}
+#fileName,#fileCurrent,#fileStatus{font-size:14px;color:var(--muted)}
+#fileCurrent{font-weight:600;color:var(--accent)}
+#chooseLab{border:1px solid #93a5a2}
+#fileWarning{padding:12px;border-radius:8px;background:var(--ice)}
+#fileError{color:var(--orange);font-weight:600}
+#files .actions{flex-wrap:wrap;gap:8px}
 .actions{justify-content:flex-end;margin-top:16px}
 textarea{width:100%;resize:vertical;padding:12px;border-radius:8px;border:1px solid #93a5a2;font:15px/1.6 var(--mono)}
 @media(max-width:1000px){#inspector dl{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:13px 16px}.workspace{gap:12px}#legend{display:none}}
@@ -131,6 +140,12 @@ nav, .bar,.below,.head{gap:4px}button,.below{font-size:14px}nav button,.primary{
 .cycle-control{grid-template-columns:auto 72px 1fr;gap:6px;padding:8px 10px;font-size:12px}.cycle-control input{width:72px}
 .note{display:block}.note h2{margin-bottom:8px}.tablebox{max-height:350px}
 .metrics strong{font-size:21px}.metrics div,.metrics .result{padding:12px 15px}.tabs{width:100%}.tabs button{flex:1}
+}
+@media screen and (max-width:470px){
+.bar{height:auto;flex-wrap:wrap;gap:8px;padding:10px 0}
+nav{width:100%;justify-content:space-between}
+nav button{min-height:40px}
+#files{padding:18px}
 }
 @media(max-width:390px){.views{flex-wrap:wrap}.views .tabs{flex-basis:100%}#inspect{width:100%}}
 @media(max-width:390px){.cycle-control{grid-template-columns:auto 72px}.cycle-control span{grid-column:1/-1}}

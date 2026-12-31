@@ -54,7 +54,7 @@ test('portable builds contain every local dependency', () => {
     assert.match(html, /href="#lesson" target="_blank" rel="noopener"/);
     assert.equal(html.match(/href="#notebook" target="_blank" rel="noopener"/g).length, 2);
     assert.doesNotMatch(html, /href="(?!#|https:)/);
-    assert.doesNotMatch(html, /Download offline/);
+    assert.match(html, /id="downloadApp" hidden href="https:\/\/github\.com\/MarkCNathan\/benchplot\/releases\/latest\/download\/Benchplot\.html"/);
     assert.match(html, /#timing=/);
     assert.match(html, /MIT License/);
     assert.equal(html.match(/const Benchplot =/g).length, 1);
